@@ -1,0 +1,4067 @@
+<%@ page stringGroup="xtk:dashboard" %><%@ page import="xtk:shared/nl.js" %><%
+    
+        NL.require('/nl/core/shared/dashboard.js').require('/nl/core/formbase.js');
+        
+            NL.require('/nl/core/webApp.js');
+            
+          NL.require("/ssg/emailWIreframeCM.js");
+        
+      var g_bNoRendering = false;
+      var g_bCtxOnly = false;
+if( request.bNoRendering )
+        g_bNoRendering = request.bNoRendering;
+        // Evaluate '_noRender' parameter and only respond with data
+        if( request.getParameter('_noRender') ) {
+          g_bCtxOnly = request.getParameter('_noRender') === 'true' || request.getParameter('_noRender') === 1 || request.getParameter('_noRender') === true;
+          g_bNoRendering = g_bNoRendering || g_bCtxOnly ;
+        }
+      var ctx = null;
+      var strCurrentActivity = "";
+      var serverForm = null;
+
+      function logDebugMessage(strMessage) {
+  if( typeof this.logDebugMessage == "function" )
+          return this.logDebugMessage(strMessage);
+
+  if( typeof serverForm != "undefined" &&
+      typeof serverForm.logDebugMessage == "function" )
+          return serverForm.logDebugMessage(strMessage);
+
+        return logInfo(strMessage);
+}
+    
+
+  function Form(request, entityName, entityKeys) {
+    
+    this.entityKeys = "@id";
+    this.bIsPreview = request.getParameter("_uuid") == "f8947350-02e2-4d7f-9370-91c3fea853ba" && request.getParameter("_preview") == "true";
+
+    
+    this.bTrackingEnabled = false;
+    this.bHasTracker      = false;
+    this.bIsSurvey        = false;
+    this.bIsPurl          = false;
+    this.bIsSocial        = false;
+    this.bIsLead          = false;
+    
+    this.bNoAuthentication = false;
+    this.xmlDeliveryMapping = null;
+    this.internalName = "DEVAPP213";
+
+    
+    this.webAppDefaultOriginId = 0;
+    
+    this.originUrlOverride = true;
+
+
+    NL.WebForm.WebApp.call(this, request, entityName)  // call base class constructor
+    this.designLanguage = "en";
+    this.defaultLanguage = "en";
+    // initialize strings for localization
+    this.strings = {
+          "en": { 
+        "purlSkip" : { "string" : "Skip", "script": false } ,
+        "purlConnect" : { "string" : "Connection", "script": false } ,
+        "guestIdLabel" : { "string" : "Identifier", "script": false } ,
+        "guestCodeLabel" : { "string" : "Identification code", "script": false } ,
+        "noDataAvailable" : { "string" : "No data available", "script": false } ,
+        "filteredList" : { "string" : "Active filter for the list", "script": false } ,
+        "loading" : { "string" : "Loading...", "script": false } ,
+        "checkedValueOff" : { "string" : "no", "script": false } ,
+        "checkedValueOn" : { "string" : "yes", "script": false } ,
+        "refreshList" : { "string" : "Refresh list", "script": false } ,
+        "showHideBlock" : { "string" : "Display/Hide the list", "script": false } ,
+        "requiredParameter" : { "string" : "You must defined the parameter \'{1}\' in the URL.", "script": false } ,
+        "invalidCaptcha" : { "string" : "The characters you typed in zone \'{1}\' must match the image ones.", "script": false } ,
+        "invalidDate" : { "string" : "Date \'{1}\' is invalid for required format ({2}).", "script": false } ,
+        "incompleteDate" : { "string" : "Date \'{1}\' is incomplete.", "script": false } ,
+        "hour" : { "string" : "Hour", "script": false } ,
+        "minute" : { "string" : "Min", "script": false } ,
+        "year" : { "string" : "Year", "script": false } ,
+        "month" : { "string" : "Month", "script": false } ,
+        "day" : { "string" : "Day", "script": false } ,
+        "months" : { "string" : "January,February,March,April,May,June,July,August,September,October,November,December", "script": false } ,
+        "invalidPhone" : { "string" : "\'{1}\' is not a valid telephone number.", "script": false } ,
+        "invalidEmail" : { "string" : "\'{1}\' is not a valid e-mail address.", "script": false } ,
+        "invalidValue" : { "string" : "The value of field \'{1}\' is not valid.", "script": false } ,
+        "compareFailed" : { "string" : "Failed to verify field \'{1}\'.", "script": false } ,
+        "maxselLog" : { "string" : "You have to choose at most {1} value(s) for field \'{2}\'.", "script": false } ,
+        "minselLog" : { "string" : "You have to choose at least {1} value(s) for field \'{2}\'.", "script": false } ,
+        "requiredLog" : { "string" : "Field \'{1}\' is mandatory.", "script": false } ,
+        "download" : { "string" : "Download", "script": false } ,
+        "buttonValidate" : { "string" : "Validate", "script": false } ,
+        "buttonNext" : { "string" : "Next »", "script": false } ,
+        "buttonPrevious" : { "string" : "« Previous", "script": false } ,
+        "start42.@label" : { "string" : "Start 4", "script": false } ,
+        "page.transitions.next.@label" : { "string" : "Next", "script": false } ,
+        "page.@label" : { "string" : "Page (v5 compatibility)", "script": false } ,
+        "htmlPage.transitions.updateTextVersion.@label" : { "string" : "updateTextVersion", "script": false } ,
+        "htmlPage.transitions.next.@label" : { "string" : "Next", "script": false } ,
+        "htmlPage.transitions.editSegment.@label" : { "string" : "editSegment", "script": false } ,
+        "htmlPage.transitions.editedSegment.@label" : { "string" : "editedSegment", "script": false } ,
+        "htmlPage8.transitions.textVersion.@label" : { "string" : "textVersion", "script": false } ,
+        "htmlPage8.transitions.save.@label" : { "string" : "save", "script": false } ,
+        "htmlPage8.transitions.remove.@label" : { "string" : "remove", "script": false } ,
+        "htmlPage8.transitions.refreshBlockTypeId.@label" : { "string" : "refreshBlockTypeId", "script": false } ,
+        "htmlPage8.transitions.moveBlock.@label" : { "string" : "moveBlock", "script": false } ,
+        "htmlPage8.transitions.modify.@label" : { "string" : "modify", "script": false } ,
+        "htmlPage8.transitions.googleAnnotations.@label" : { "string" : "googleAnnotations", "script": false } ,
+        "htmlPage8.transitions.duplicate.@label" : { "string" : "duplicate", "script": false } ,
+        "htmlPage8.transitions.changeCountryCode.@label" : { "string" : "changeCountryCode", "script": false } ,
+        "htmlPage8.transitions.addNewBlock.@label" : { "string" : "addNewBlock", "script": false } ,
+        "htmlPage8.@label" : { "string" : "Main Page - Blocks", "script": false } ,
+        "htmlPage7.transitions.save.@label" : { "string" : "Save", "script": false } ,
+        "htmlPage7.transitions.next.@label" : { "string" : "Next", "script": false } ,
+        "htmlPage7.transitions.cancel.@label" : { "string" : "Cancel", "script": false } ,
+        "htmlPage62.transitions.next.@label" : { "string" : "Next", "script": false } ,
+        "htmlPage62.@label" : { "string" : "Page 6", "script": false } ,
+        "htmlPage5.transitions.next.@label" : { "string" : "Next", "script": false } ,
+        "htmlPage52.transitions.next.@label" : { "string" : "Next", "script": false } ,
+        "htmlPage52.@label" : { "string" : "Page 5", "script": false } ,
+        "htmlPage6.@label" : { "string" : "Page 6", "script": false } ,
+        "htmlPage6.transitions.next.@label" : { "string" : "Next", "script": false } ,
+        "htmlPage2.transitions.remove.@label" : { "string" : "remove", "script": false } ,
+        "htmlPage2.transitions.preview.@label" : { "string" : "preview", "script": false } ,
+        "htmlPage2.transitions.changeWireframe.@label" : { "string" : "changeWireframe", "script": false } ,
+        "htmlPage22.transitions.selectImage.@label" : { "string" : "selectImage", "script": false } ,
+        "htmlPage22.transitions.save.@label" : { "string" : "save", "script": false } ,
+        "htmlPage22.transitions.next.@label" : { "string" : "next", "script": false } ,
+        "htmlPage22.@label" : { "string" : "Page 2", "script": false } ,
+        "htmlPage222.transitions.selectImage.@label" : { "string" : "selectImage", "script": false } ,
+        "htmlPage222.transitions.save.@label" : { "string" : "save", "script": false } ,
+        "htmlPage222.transitions.next.@label" : { "string" : "next", "script": false } ,
+        "htmlPage222.@label" : { "string" : "Page 2", "script": false } ,
+        "end2.@label" : { "string" : "End 2", "script": false } ,
+        "properties.@windowTitle" : { "string" : "Enter the title of the window here", "script": false } ,
+        "parameters.id.@label" : { "string" : "Primary key", "script": false } ,
+        "library.emailWIreframeCM.js:ssg.@ref-cs" : { "string" : "emailWIreframeCM.js (ssg)", "script": false } ,
+        "errorPage.@label" : { "string" : "Error", "script": false } ,
+        "errorPage.endPage.strings.line2.@value" : { "string" : "If this problem persists, please contact your Adobe Campaign administrator.", "script": false } ,
+        "errorPage.endPage.strings.line1.@value" : { "string" : "An error occurred.", "script": false } ,
+        "closedFormLog" : { "string" : "This form is currently closed.", "script": false } ,
+        "start6.@label" : { "string" : "Start 6", "script": false } ,
+        "start5.@label" : { "string" : "Start 5", "script": false } ,
+        "start4.@label" : { "string" : "Start 4", "script": false } ,
+        "start3.@label" : { "string" : "Start 3", "script": false } ,
+        "start2.@label" : { "string" : "Start 2", "script": false } ,
+        "start.@label" : { "string" : "Start", "script": false } ,
+        "htmlPage72.@label" : { "string" : "Text Version", "script": false } ,
+        "htmlPage72.transitions.backToMain.@label" : { "string" : "backToMain", "script": false } ,
+        "htmlPage72.transitions.generateTextVersion.@label" : { "string" : "generateTextVersion", "script": false } ,
+        "htmlPage7.@label" : { "string" : "Google annotations", "script": false } ,
+        "htmlPage7.transitions.backToMain.@label" : { "string" : "backToMain", "script": false } ,
+        "htmlPage5.@label" : { "string" : "Refresh id page", "script": false } ,
+        "htmlPage5.transitions.previous.@label" : { "string" : "Previous", "script": false } ,
+        "htmlPage5.transitions.save.@label" : { "string" : "Save", "script": false } ,
+        "htmlPage32.@label" : { "string" : "Select Block", "script": false } ,
+        "end.@label" : { "string" : "End", "script": false } ,
+        "htmlPage32.transitions.next.@label" : { "string" : "Next", "script": false } ,
+        "htmlPage32.transitions.previous.@label" : { "string" : "Previous", "script": false } ,
+        "htmlPage4.@label" : { "string" : "Page 4", "script": false } ,
+        "htmlPage4.transitions.next.@label" : { "string" : "Next", "script": false } ,
+        "htmlPage.@label" : { "string" : "Main Page - Blocks", "script": false } ,
+        "htmlPage.transitions.remove.@label" : { "string" : "remove", "script": false } ,
+        "htmlPage.transitions.modify.@label" : { "string" : "modify", "script": false } ,
+        "htmlPage.transitions.duplicate.@label" : { "string" : "duplicate", "script": false } ,
+        "htmlPage.transitions.moveBlock.@label" : { "string" : "moveBlock", "script": false } ,
+        "htmlPage.transitions.save.@label" : { "string" : "save", "script": false } ,
+        "htmlPage.transitions.addNewBlock.@label" : { "string" : "addNewBlock", "script": false } ,
+        "htmlPage.transitions.changeCountryCode.@label" : { "string" : "changeCountryCode", "script": false } ,
+        "htmlPage.transitions.refreshBlockTypeId.@label" : { "string" : "refreshBlockTypeId", "script": false } ,
+        "htmlPage.transitions.googleAnnotations.@label" : { "string" : "googleAnnotations", "script": false } ,
+        "htmlPage.transitions.textVersion.@label" : { "string" : "textVersion", "script": false } ,
+        "htmlPage2.@label" : { "string" : "Block configuration", "script": false } ,
+        "htmlPage2.transitions.save.@label" : { "string" : "save", "script": false } ,
+        "htmlPage2.transitions.next.@label" : { "string" : "next", "script": false } ,
+        "htmlPage2.transitions.selectImage.@label" : { "string" : "selectImage", "script": false } ,
+        "htmlPage2.transitions.previous.@label" : { "string" : "previous", "script": false } ,
+        "htmlPage2.transitions.previewPage.@label" : { "string" : "previewPage", "script": false } ,
+        "htmlPage2.transitions.selectBlock.@label" : { "string" : "selectBlock", "script": false } ,
+        "htmlPage2.transitions.reloadPage.@label" : { "string" : "reloadPage", "script": false } ,
+        "htmlPage3.@label" : { "string" : "Select Image", "script": false } ,
+        "htmlPage3.transitions.next.@label" : { "string" : "Next", "script": false } ,
+        "htmlPage3.transitions.previous.@label" : { "string" : "Previous", "script": false } ,
+        "desc" : { "string" : "V5 Fix countryCode change issue. Fix textsource code issue.\n", "script": false } 
+      }
+    };
+    this.activities = {
+      "start6":
+        { "type": "start",
+          "transition": [ 
+            { "name": "next", "target": "htmlPage", "errors": true }
+          ]
+        }, 
+      "start5":
+        { "type": "start",
+          "transition": [ 
+            { "name": "next", "target": "script11", "errors": true }
+          ]
+        }, 
+      "start4":
+        { "type": "start",
+          "transition": [ 
+            { "name": "next", "target": "htmlPage", "errors": true }
+          ]
+        }, 
+      "start3":
+        { "type": "start",
+          "transition": [ 
+            { "name": "next", "target": "htmlPage", "errors": true }
+          ]
+        }, 
+      "start2":
+        { "type": "start",
+          "transition": [ 
+            { "name": "next", "target": "script22", "errors": true }
+          ]
+        }, 
+      "start":
+        { "type": "start",
+          "transition": [ 
+            { "name": "next", "target": "htmlPage2", "errors": true }
+          ]
+        }, 
+      "test22":
+        { "type": "test",
+          "transition": [ 
+            { "name": "transition1", "target": "start2", "errors": true }, 
+            { "name": "default", "target": "start4", "errors": true }
+          ]
+        }, 
+      "test":
+        { "type": "test",
+          "transition": [ 
+            { "name": "transition1", "target": "htmlPage", "errors": true }, 
+            { "name": "default", "target": "htmlPage4", "errors": true }
+          ]
+        }, 
+      "script10":
+        { "type": "script",
+          "transition": [ 
+            { "name": "next", "target": "htmlPage72", "errors": true }
+          ]
+        }, 
+      "script12":
+        { "type": "script",
+          "transition": [ 
+            { "name": "next", "target": "start4", "errors": true }
+          ]
+        }, 
+      "script11":
+        { "type": "script",
+          "transition": [ 
+            { "name": "next", "target": "htmlPage5", "errors": true }
+          ]
+        }, 
+      "script33":
+        { "type": "script",
+          "transition": [ 
+            { "name": "next", "target": "start3", "errors": true }
+          ]
+        }, 
+      "script8":
+        { "type": "script",
+          "transition": [ 
+            { "name": "next", "target": "start", "errors": true }
+          ]
+        }, 
+      "script7":
+        { "type": "script",
+          "transition": [ 
+            { "name": "next", "target": "htmlPage2", "errors": true }
+          ]
+        }, 
+      "script32":
+        { "type": "script",
+          "transition": [ 
+            { "name": "next", "target": "start3", "errors": true }
+          ]
+        }, 
+      "script3":
+        { "type": "script",
+          "transition": [ 
+            { "name": "next", "target": "start3", "errors": true }
+          ]
+        }, 
+      "script5":
+        { "type": "script",
+          "transition": [ 
+            { "name": "next", "target": "start", "errors": true }
+          ]
+        }, 
+      "script9":
+        { "type": "script",
+          "transition": [ 
+            { "name": "next", "target": "test22", "errors": true }
+          ]
+        }, 
+      "script":
+        { "type": "script",
+          "transition": [ 
+            { "name": "next", "target": "test", "errors": true }
+          ]
+        }, 
+      "script2":
+        { "type": "script",
+          "transition": [ 
+            { "name": "next", "target": "writer22", "errors": true }
+          ]
+        }, 
+      "script4":
+        { "type": "script",
+          "transition": [ 
+            { "name": "next", "target": "start", "errors": true }
+          ]
+        }, 
+      "script6":
+        { "type": "script",
+          "transition": [ 
+            { "name": "next", "target": "htmlPage2", "errors": true }
+          ]
+        }, 
+      "script22":
+        { "type": "script",
+          "transition": [ 
+            { "name": "next", "target": "writer2", "errors": true }
+          ]
+        }, 
+      "htmlPage72":
+        { "type": "htmlPage",
+          "transition": [ 
+            { "name": "backToMain", "target": "start6", "errors": true }, 
+            { "name": "generateTextVersion", "target": "script10", "errors": true }
+          ]
+        }, 
+      "htmlPage7":
+        { "type": "htmlPage",
+          "transition": [ 
+            { "name": "backToMain", "target": "start6", "errors": true }
+          ]
+        }, 
+      "htmlPage5":
+        { "type": "htmlPage",
+          "transition": [ 
+            { "name": "previous", "target": "script12", "errors": true }, 
+            { "name": "save", "target": "start2", "errors": true }
+          ]
+        }, 
+      "htmlPage32":
+        { "type": "htmlPage",
+          "transition": [ 
+            { "name": "next", "target": "start", "errors": true }, 
+            { "name": "previous", "target": "start", "errors": true }
+          ]
+        }, 
+      "htmlPage4":
+        { "type": "htmlPage",
+          "transition": [ 
+            { "name": "next", "target": "end", "errors": true }
+          ]
+        }, 
+      "htmlPage":
+        { "type": "htmlPage",
+          "transition": [ 
+            { "name": "remove", "target": "script9", "errors": true }, 
+            { "name": "modify", "target": "script6", "errors": true }, 
+            { "name": "duplicate", "target": "script9", "errors": true }, 
+            { "name": "moveBlock", "target": "htmlPage", "errors": true }, 
+            { "name": "save", "target": "start2", "errors": true }, 
+            { "name": "addNewBlock", "target": "script7", "errors": true }, 
+            { "name": "changeCountryCode", "target": "start5", "errors": true }, 
+            { "name": "refreshBlockTypeId", "target": "start5", "errors": true }, 
+            { "name": "googleAnnotations", "target": "htmlPage7", "errors": true }, 
+            { "name": "textVersion", "target": "htmlPage72", "errors": true }
+          ]
+        }, 
+      "htmlPage2":
+        { "type": "htmlPage",
+          "transition": [ 
+            { "name": "save", "target": "script2", "errors": true }, 
+            { "name": "next", "target": "script5", "errors": true }, 
+            { "name": "selectImage", "target": "htmlPage3", "errors": true }, 
+            { "name": "previous", "target": "script32", "errors": true }, 
+            { "name": "previewPage", "target": "script5", "errors": true }, 
+            { "name": "selectBlock", "target": "htmlPage32", "errors": true }, 
+            { "name": "reloadPage", "target": "script8", "errors": true }
+          ]
+        }, 
+      "htmlPage3":
+        { "type": "htmlPage",
+          "transition": [ 
+            { "name": "next", "target": "script4", "errors": true }, 
+            { "name": "previous", "target": "start", "errors": true }
+          ]
+        }, 
+      "writer2":
+        { "type": "writer",
+          "transition": [ 
+            { "name": "next", "target": "script3", "errors": true }
+          ]
+        }, 
+      "writer22":
+        { "type": "writer",
+          "transition": [ 
+            { "name": "next", "target": "script33", "errors": true }
+          ]
+        }, 
+      "end":
+        { "type": "end"
+        }
+    };
+
+    
+        this.queries = {
+  
+    "entity": <queryDef analyze="true" name="entity" operation="get" schema="nms:delivery" startPath="/" xtkschema="xtk:queryDef">
+      <select>
+        <node expr="[@id]"/>
+        <node enabledIf="AUTODETECT" expr="@id"/>
+      </select>
+    </queryDef>,
+    "": <queryDef startPath="/" xtkschema="xtk:queryDef"/>
+    };
+    this.setTranslationLocale("", "en");
+      
+  }
+
+  Form.prototype = new NL.WebForm.WebApp();
+
+  /** Evaluate a server side activity.
+  *
+  * @in strActivity name of the activity.
+  * @return the target activity. */
+  Form.prototype.evaluateActivity = function(strActivity) {
+    var ctx = this.ctx;
+    
+    if ( strActivity == "start6" )
+      // return next activity
+      return "htmlPage";
+  
+    if ( strActivity == "start5" )
+      // return next activity
+      return "script11";
+  
+    if ( strActivity == "start4" )
+      // return next activity
+      return "htmlPage";
+  
+    if ( strActivity == "start3" )
+      // return next activity
+      return "htmlPage";
+  
+    if ( strActivity == "start2" )
+      // return next activity
+      return "script22";
+  
+    if ( strActivity == "start" )
+      // return next activity
+      return "htmlPage2";
+  
+    if ( strActivity == "test22" )
+    {
+      if ( (ctx.vars.action == "editedSegment2") )
+        return "start2";
+    
+      // default transition
+      return "start4";
+    }
+  
+    if ( strActivity == "test" )
+    {
+      if ( (NL.XTK.parseNumber(ctx.vars.error, 0) == 0) )
+        return "htmlPage";
+    
+      // default transition
+      return "htmlPage4";
+    }
+  
+    if ( strActivity == "script10" )
+    {
+ctx.vars.emailETM.textContent=web_generateTextVersionEmailETM_etmObject(ctx.vars.emailETM);
+      // return next activity
+      return "htmlPage72";
+    }
+  
+    if ( strActivity == "script12" )
+    {
+ ctx.vars.countryCode=ctx.vars.emailETM.@countryCode.toString();
+      // return next activity
+      return "start4";
+    }
+  
+    if ( strActivity == "script11" )
+    {
+var counter1=0;
+var counter2=0;
+var counter3=0;
+var counter4=0;
+var blockTypesListNoExist=[],blockTypesListDifferentIds=[],wfBlocksDifferent=[];
+
+var cond="@countryCode='"+ctx.vars.countryCode+"'";
+var cond2="ToInteger(@isNewVI)=1";
+var cond3="";
+var cond4="";
+var regex=new RegExp(',', 'g');;
+  
+var wfQDef,result,wfQDef,wfBQDef,resultB;
+ctx.vars.wireframeBlockTypeIDRefresh="";
+ctx.vars.errorCodeWfTypeId="";
+
+for each(b in ctx.vars.emailETM.blocks)
+{
+  counter1++;
+  cond3="@name='"+b["@wireframeBlockTypeLink-cs"]+"'";
+  
+  
+    wfQDef = xtk.queryDef.create(<queryDef schema="ssg:wireframeBlockTypeLU" operation="getIfExists">
+         <select>
+           <node expr="@id"/>
+           <node expr="@name"/>
+         </select>
+         <where>
+           <condition expr={cond}/>
+           <condition boolOperator="AND" expr={cond2}/>
+           <condition boolOperator="AND" expr={cond3}/>
+         </where>
+         </queryDef>);
+         
+     result= wfQDef.ExecuteQuery();
+     
+     if(result.@name==undefined)
+     {
+      blockTypesListNoExist.push(b.@label);
+      counter2++;
+     }
+     
+     else if(result.@id!=b.@wireframeBlockTypeID)
+     {
+       b.@wireframeBlockTypeID=result.@id;
+       b.wireframeBlockTypeLink.@id=result.@id;
+       blockTypesListDifferentIds.push(b.@label);
+       counter3++;
+     }
+     if(b.@wireframeBlockID!="" && b.@wireframeBlockID>0)
+     {
+        cond4="@id="+b.@wireframeBlockID;
+        cond5="@wireframeBlockTypeID="+b.@wireframeBlockTypeID;
+        try{
+          wfBQDef = xtk.queryDef.create(<queryDef schema="ssg:wireframeBlock" operation="getIfExists">
+           <select>
+             <node expr="@id"/>
+             <node expr="@wireframeBlockTypeID"/>
+           </select>
+           <where>
+             <condition expr={cond4}/>
+             <condition boolOperator="AND" expr={cond}/>
+             <condition boolOperator="AND" expr={cond2}/>
+             <condition boolOperator="AND" expr={cond5}/>
+           </where>
+           </queryDef>);
+           
+          resultB= wfBQDef.ExecuteQuery();
+          if(b.@wireframeBlockID!=resultB.@id)
+          {
+            wfBlocksDifferent.push(b.@label);
+            counter4++;
+          }
+        }catch(e)
+        {
+          wfBlocksDifferent.push("Error-" + b.@label);
+        }
+        
+      
+     }
+   
+   
+  
+}
+
+
+if(counter2>0)
+{
+   ctx.vars.wireframeBlockTypeIDRefresh="<br/><span>There are modules being used that do not exist in the country. It is required to <strong>manually</strong> create them in the country:</span><br/><ul>"+ blockTypesListNoExist.toString().replace(regex,"<br/><br/>")+"</ul>";
+   ctx.vars.errorCodeWfTypeId=1;
+}
+else if(counter2==0 && counter3==0 && counter4==0)
+{
+   ctx.vars.wireframeBlockTypeIDRefresh="OK";
+   ctx.vars.errorCodeWfTypeId=0;
+  
+}
+if(counter4>0)
+{
+      ctx.vars.wireframeBlockTypeIDRefresh+="<br/><span>You are using a static wireframeblock from a different country. It needs to be <strong>manually</strong> re-selected in the correct region</span><br/><ul>"+ wfBlocksDifferent.toString().replace(regex,"<br/><br/>")+"</ul>"; 
+      ctx.vars.errorCodeWfTypeId=2;
+}
+if(blockTypesListDifferentIds.length>0)
+{
+ ctx.vars.wireframeBlockTypeIDRefresh+="<br/><span>It is required to update the IDs of the below modules. Please click on <strong>GREEN SAVE</strong> button to refresh and close and reopen the delivery:</span><br/><ul>" + blockTypesListDifferentIds.toString().replace(regex,"<br/>")+"</ul>";    
+ ctx.vars.errorCodeWfTypeId=3;
+}
+   
+   
+
+
+
+    
+      // return next activity
+      return "htmlPage5";
+    }
+  
+    if ( strActivity == "script33" )
+    {
+ctx.vars.isBlockSaved=1;
+      // return next activity
+      return "start3";
+    }
+  
+    if ( strActivity == "script8" )
+    {
+ctx.vars.isSaved=0;
+ctx.vars.ctxPreview="";
+ctx.vars.stringPreview="";
+      // return next activity
+      return "start";
+    }
+  
+    if ( strActivity == "script7" )
+    {
+ctx.vars.wireframeBlockName="";
+ctx.vars.selectedBlock=0;
+ctx.vars.properties="";
+ctx.vars.blocks=<blocks/>;
+ctx.vars.helpText="";
+ctx.vars.isSaved=0;
+ctx.vars.isBlockSaved=0;
+ctx.vars.blocksData="";
+      // return next activity
+      return "htmlPage2";
+    }
+  
+    if ( strActivity == "script32" )
+    {
+ctx.vars.isSaved=0;
+      // return next activity
+      return "start3";
+    }
+  
+    if ( strActivity == "script3" )
+    {
+ctx.vars.isSaved=1;
+ctx.vars.editedSegment="";
+      // return next activity
+      return "start3";
+    }
+  
+    if ( strActivity == "script5" )
+    {
+loadLibrary("ssg:emailWIreframeCM.js");
+ctx.vars.isSaved=0;
+
+if(ctx.vars.blocks.@wireframeBlockID!=undefined && ctx.vars.blocks.@wireframeBlockID>0 && ctx.vars.blocks.@wireframeBlockVersionStatus==undefined)
+{
+  ctx.vars.blocks.@wireframeBlockVersionStatus=3;
+}
+
+if(ctx.vars.action=='next')
+{
+    var id = ctx.vars.wireframeBlockTypeName.toString().split("#")[0];
+    var name = ctx.vars.wireframeBlockTypeName.toString().split("#")[1];
+    ctx.vars.blocks.fields=ssg_emailETM_GetConfigurationFieldsETM(id,<blocks/>);
+    ctx.vars.properties=web_getPropertiesMapping(ctx.vars.emailETM.@countryCode,id,<properties/>);
+    ctx.vars.blocks.properties=<properties/>;
+    for each(pp in ctx.vars.properties.property)
+    {
+      ctx.vars.blocks.properties.appendChild(<property propertyLabel={pp.@propertyLabel} propertyMappingId="" propertyValueEMWiref-cs=""/>);
+      
+    }
+    ctx.vars.stringPreview="";
+    ctx.vars.helpText=web_getHelpText(id);
+    
+    if(ctx.vars.blocks.@label=="" || ctx.vars.blocks.@label==undefined) ctx.vars.blocks.@label=name;
+}
+else if(ctx.vars.action=='previewPage')
+{
+
+
+   ctx.vars.ctxPreview=getCtx(ctx.vars.blocks,ctx.vars.emailETM.@countryCode);
+    
+   ctx.vars.stringPreview=getContent(ctx.vars.wireframeBlockTypeName.toString().split("#")[1],ctx.vars.ctxPreview,ctx.vars.htmlTitle,ctx.vars.hiddenPreheader,1);
+   ctx.vars.blocksData=getBlocksData(ctx.vars.blocks,ctx.vars.emailETM.@countryCode);
+
+   /*ctx.vars.properties=web_getPropertiesMappingBlocksData(ctx.vars.emailETM.@countryCode,ctx.vars.wireframeBlockTypeName.toString().split("#")[0],ctx.vars.blocks.properties,ctx.vars.blocksData);
+      if(ctx.vars.blocks.properties==undefined){
+          ctx.vars.blocks.properties=<properties/>;
+          for each(pp in ctx.vars.properties.property)
+          {
+            ctx.vars.blocks.properties.appendChild(<property propertyLabel={pp.@propertyLabel} propertyMappingId="" propertyValueEMWiref-cs=""/>);
+            ctx.vars.debug2="test in for 32321313";
+          }
+      }*/
+      
+   for each(pp in ctx.vars.blocks.properties.property)
+   {
+      for each(p in ctx.vars.properties.property)
+      {
+          if(p.@propertyLabel==pp.@propertyLabel)
+          {
+              for each(pv in p.propertyValue)
+              {
+                if(pp.@propertyMappingId==pv.@id)
+                {
+                    pv.@selected=1;
+                 }
+                 else pv.@selected=0;
+              }
+              
+          }
+      }
+   }
+    
+}
+    
+
+
+      // return next activity
+      return "start";
+    }
+  
+    if ( strActivity == "script9" )
+    {
+loadLibrary("ssg:emailWIreframeCM.js");
+ctx.vars.isSaved=0;
+ctx.vars.lastModified=formatDate(new Date(), "%4Y/%2M/%2D %02H:%02N:%02S");
+if(ctx.vars.action=='removeBlock')
+{
+
+
+      var originalBlocks=ctx.vars.emailETM.blocks;
+      ctx.vars.emailETM.blocks=new XML();
+      var rank=1;
+      var newChild;
+      
+      for each(bb in originalBlocks)
+      {
+        if(bb.@rank!=ctx.vars.selectedBlock)
+        {
+          newChild=new XML(bb);
+          newChild.@rank=rank;
+          ctx.vars.emailETM.appendChild(newChild);
+          rank++;
+        }
+        
+      }
+
+}
+else if(ctx.vars.action=='duplicateBlock')
+{
+
+  var originalBlocks=ctx.vars.emailETM.blocks;
+  ctx.vars.emailETM.blocks=new XML();
+  var newChild;
+  var counter=1;
+  for each(bb in originalBlocks)
+  {
+    if(bb.@rank<ctx.vars.selectedBlock)
+    {
+      bb.@rank=counter;
+      ctx.vars.emailETM.appendChild(bb);
+    }
+    else if(bb.@rank==ctx.vars.selectedBlock)
+    {
+      ctx.vars.emailETM.appendChild(bb);
+      newChild=new XML(bb);
+      newChild.@rank=counter+1;
+      counter++;
+      newChild.@label="Copy of " + bb.@label;
+      newChild.@id=Date.parse(ctx.vars.lastModified);
+      newChild.@lastModified=ctx.vars.lastModified;
+      newChild.@created=ctx.vars.lastModified;
+      ctx.vars.emailETM.appendChild(newChild);
+     
+    }
+    else if(bb.@rank>ctx.vars.selectedBlock)
+    {
+      newChild=new XML(bb);
+      newChild.@rank=counter;
+      ctx.vars.emailETM.appendChild(newChild);
+    }
+    counter++;
+  }
+
+}
+else{
+  ctx.vars.debug="ERROR ACTION";
+}
+
+
+      // return next activity
+      return "test22";
+    }
+  
+    if ( strActivity == "script" )
+    {
+//ctx.delivery.@id=104516385;
+
+
+if(ctx.delivery.@id==-1)
+{
+  ctx.vars.error=1;
+}
+else if(ctx.delivery.@id==-2)
+{
+  ctx.vars.error=2;
+}
+else
+{
+  try{
+  var d = nms.delivery.load(ctx.delivery.@id);
+  
+  var regex=new RegExp("xmlns:[\\w\\-]+=\"[^\"]*\"","g");
+      
+  
+  /*CLEANUP emailETM node in case it has failures*/
+  
+  ctx.vars.emailETM=<emailETM country-cs={d.content.content.emailETM["@country-cs"]} countryCode={d.content.content.emailETM.@countryCode} created={d.content.content.emailETM.@created}
+                createdBy-id={d.content.content.emailETM["@createdBy-id"]} etmInternalName={d.content.content.emailETM.@etmInternalName} 
+                hiddenPreheader={d.content.content.emailETM.@hiddenPreheader} htmlTitle={d.content.content.emailETM.@htmlTitle}
+                id={d.content.content.emailETM.@id} label={d.content.content.emailETM.@label} lastModified={d.content.content.emailETM.@lastModified}
+                modifiedBy-id={d.content.content.emailETM["@modifiedBy-id"]} name={d.content.content.emailETM.@name} updateTextManually={d.content.content.emailETM.@updateTextManually}
+                xtkschema="ssg:emailETM"/>;
+  var googleAnnotations=<googleAnnotations>{d.content.content.emailETM.googleAnnotations.toString()}</googleAnnotations>;
+  ctx.vars.emailETM.appendChild(googleAnnotations);
+ 
+
+  var textContent=<textContent>{d.content.content.emailETM.textContent.toString()}</textContent>;
+  ctx.vars.emailETM.appendChild(textContent);  
+  
+  var blocks;
+  //ctx.vars.emailETM=d.content.content.emailETM;
+  for each (bb in d.content.content.emailETM.blocks)
+  {
+        xmlStr = bb.toXMLString();
+        xmlStr = xmlStr.replace(regex, "");
+        blocks=new XML(xmlStr);
+        ctx.vars.emailETM.appendChild(blocks);
+  }
+  for each (changeHistory in d.content.content.emailETM.changeHistory)
+      {
+        ctx.vars.emailETM.appendChild(changeHistory);
+      }
+  ctx.vars.state=d.state;
+  }catch(e){
+    ctx.vars.error=2;
+  }
+  
+  
+  ctx.vars.hiddenPreheader=ctx.vars.emailETM.@hiddenPreheader.toString();
+  ctx.vars.htmlTitle=ctx.vars.emailETM.@htmlTitle.toString();
+  ctx.vars.countryCode=ctx.vars.emailETM.@countryCode.toString();
+  ctx.vars.wireframeBlockTypeIDRefresh="";
+  ctx.vars.googleAnnotationsVar=ctx.vars.emailETM.googleAnnotations.toString();
+}
+
+/*
+if(ctx.vars.error==2)
+{
+    ctx.vars.error=0;
+    deliveryId=dId[1];
+    try{
+    d = nms.delivery.load(deliveryId);
+    }catch(e)
+    {
+      ctx.vars.error=1;
+    }
+}*/
+
+
+
+
+
+
+      // return next activity
+      return "test";
+    }
+  
+    if ( strActivity == "script2" )
+    {
+loadLibrary("ssg:emailWIreframeCM.js");
+loadLibrary("ssg:utmAutomation");
+ctx.vars.isSaved=0;
+ctx.vars.isBlockSaved=0;
+ctx.vars.emailETM.@hiddenPreheader=ctx.vars.hiddenPreheader;
+ctx.vars.emailETM.@htmlTitle = ctx.vars.htmlTitle;
+var id = ctx.vars.wireframeBlockTypeName.toString().split("#")[0];
+var name = ctx.vars.wireframeBlockTypeName.toString().split("#")[1];
+
+ctx.vars.lastModified=formatDate(new Date(), "%4Y/%2M/%2D %02H:%02N:%02S");
+
+var cat,fieldLabel,fieldValue,blocks,i=0;
+
+if(ctx.vars.blocks.@wireframeBlockID!=undefined && ctx.vars.blocks.@wireframeBlockID>0 && ctx.vars.blocks.@wireframeBlockVersionStatus==undefined)
+{
+  ctx.vars.blocks.@wireframeBlockVersionStatus=3;
+}
+
+
+ ctx.vars.ctxPreview=getCtx(ctx.vars.blocks,ctx.vars.emailETM.@countryCode);
+ ctx.vars.blocksData=getBlocksData(ctx.vars.blocks,ctx.vars.emailETM.@countryCode);
+ 
+ ctx.vars.blocks.fields=<fields/>;
+    ctx.vars.blocks.properties=<properties/>;
+    
+if(ctx.vars.selectedBlock==0){
+
+  if(ctx.vars.blocks.@isExistingNewBlock==1)
+  {
+    ctx.vars.blocks.fields=<fields/>;
+    ctx.vars.blocks.properties=<properties/>;
+   }
+
+
+ var blockId=Date.parse(ctx.vars.lastModified);
+  
+  blocks = <blocks created={ctx.vars.lastModified} createdBy-id="94765412" id={blockId}
+                label={ctx.vars.blocks.@label} lastModified={ctx.vars.lastModified}
+                modifiedBy-id="94765412" rank={ctx.vars.blocks.@rank} segment={ctx.vars.blocks.@segment}
+                wireframeBlockTypeID={id} wireframeBlockTypeLink-cs={name} isExistingNewBlock={ctx.vars.blocks.@isExistingNewBlock} wireframeBlockID={ctx.vars.blocks.@wireframeBlockID} 
+                wireframeBlockName={ctx.vars.blocks.@wireframeBlockName} wireframeBlockVersionStatus={ctx.vars.blocks.@wireframeBlockVersionStatus}>
+          <wireframeBlockTypeLink id={id} wireframeBlockTypeLink-cs={name}/>
+          {ctx.vars.blocks.fields}
+          {ctx.vars.blocks.properties}
+          <htmlContent>{ctx.vars.ctxPreview.toString()}</htmlContent>
+         {ctx.vars.blocksData}
+        </blocks>
+    ctx.vars.emailETM.appendChild(blocks);
+}
+else{
+  
+  for each(b in ctx.vars.emailETM.blocks)
+  {
+    if(b.@rank==ctx.vars.selectedBlock)
+    {
+     ctx.vars.blocks.htmlContent=ctx.vars.ctxPreview.toString();
+      ctx.vars.blocks.blocksData=ctx.vars.blocksData.toString();
+     ctx.vars.blocks.@lastModified=ctx.vars.lastModified;
+     ctx.vars.emailETM.blocks[ctx.vars.selectedBlock-1]=ctx.vars.blocks;
+    }
+    
+  }
+}
+
+var textV=ctx.vars.emailETM.textContent;
+//remove the old country node created by the(old) input form
+if(ctx.vars.emailETM.@updateTextManually!=true && ctx.vars.emailETM.@updateTextManually!='true' ){
+textV=web_generateTextVersionEmailETM_etmObject(ctx.vars.emailETM);
+ctx.vars.emailETM.textContent=textV;
+}
+ctx.vars.emailETM.country=<country/>;
+ctx.delivery.content.content.emailETM=ctx.vars.emailETM;
+ctx.delivery.content.html.source=web_generateHTML_etmObject(ctx.vars.emailETM);
+
+ctx.delivery.content.content.emailETM.textContent=textV;
+ctx.delivery.content.text.source=textV;
+
+
+
+
+      // return next activity
+      return "writer22";
+    }
+  
+    if ( strActivity == "script4" )
+    {
+ ctx.vars.isSaved=0;
+ var selectedImageSplit=ctx.vars.selectedImage.split("#"); 
+ var cat = selectedImageSplit[0]; 
+ var fieldLabel=selectedImageSplit[1]; 
+ var value=selectedImageSplit[2]; 
+ 
+    for each (c in ctx.vars.blocks.fields.category){         
+               for each (field in c){
+                if(field.@fieldLabel==fieldLabel && cat==c.@categoryLabel)
+                {
+                  field.@fieldImageUrl=value;
+                }
+              }
+    }
+      // return next activity
+      return "start";
+    }
+  
+    if ( strActivity == "script6" )
+    {
+
+loadLibrary("ssg:emailWIreframeCM.js");
+ctx.vars.isSaved=0;
+ctx.vars.isBlockSaved=0;
+ctx.vars.ctxPreview="", fieldValue="";
+ctx.vars.stringPreview="";
+
+if(ctx.vars.selectedBlock>0){
+  for each(bb in ctx.vars.emailETM.blocks)
+  {
+    if(bb.@rank==ctx.vars.selectedBlock)
+    {
+      ctx.vars.wireframeBlockTypeName=bb.@wireframeBlockTypeID+'#'+bb["@wireframeBlockTypeLink-cs"];
+      //bb.fields=ssg_emailETM_GetConfigurationFieldsETM(bb.@wireframeBlockTypeID,bb.fields[0]);
+      bb.fields=ssg_emailETM_GetConfigurationFieldsETMBlocksData(bb.@wireframeBlockTypeID,bb.fields[0],bb.blocksData);
+       ctx.vars.helpText=web_getHelpText(bb.@wireframeBlockTypeID);
+        
+      ctx.vars.debug2="before loop";
+      
+      //ctx.vars.properties=web_getPropertiesMapping(ctx.vars.emailETM.@countryCode,bb.@wireframeBlockTypeID,bb.properties);
+      ctx.vars.properties=web_getPropertiesMappingBlocksData(ctx.vars.emailETM.@countryCode,bb.@wireframeBlockTypeID,bb.properties,bb.blocksData);
+      
+       ctx.vars.blocks=bb;
+       
+          ctx.vars.blocks.properties=<properties/>;
+          for each(pp in ctx.vars.properties.property)
+          {
+            ctx.vars.blocks.properties.appendChild(<property propertyLabel={pp.@propertyLabel} propertyMappingId="" propertyValueEMWiref-cs=""/>);
+          
+          }
+      
+      ctx.vars.blocksData="";
+      ctx.vars.stringPreview="";
+     
+      
+      
+    }
+  }
+
+}   
+      // return next activity
+      return "htmlPage2";
+    }
+  
+    if ( strActivity == "script22" )
+    {
+loadLibrary("ssg:emailWIreframeCM.js");
+ loadLibrary("ssg:utmAutomation");
+ctx.vars.isSaved=0;
+ctx.vars.isBlockSaved=0;
+ctx.vars.emailETM.@hiddenPreheader=ctx.vars.hiddenPreheader;
+ctx.vars.emailETM.@htmlTitle = ctx.vars.htmlTitle;
+ctx.vars.emailETM.googleAnnotations = ctx.vars.googleAnnotationsVar.toString();
+
+
+
+if(ctx.vars.emailETM.@countryCode!=ctx.vars.countryCode){
+ctx.vars.emailETM.@countryCode=ctx.vars.countryCode;
+switch(ctx.vars.countryCode.toString()) {
+    case "SE":
+      ctx.vars.emailETM["@country-cs"]="Sweden";
+      break;
+    case "FI":
+      ctx.vars.emailETM["@country-cs"]="Finland";
+      break;
+     case "NO":
+      ctx.vars.emailETM["@country-cs"]="Norway";
+      break; 
+    case "DK":
+        ctx.vars.emailETM["@country-cs"]="Denmark";
+        break; 
+     case "NL":
+        ctx.vars.emailETM["@country-cs"]="Netherlands";
+        break; 
+     case "ES":
+        ctx.vars.emailETM["@country-cs"]="Spain";
+        break; 
+     case "GB":
+        ctx.vars.emailETM["@country-cs"]="United Kingdom";
+        break; 
+     case "AU":
+        ctx.vars.emailETM["@country-cs"]="Australia";
+        break; 
+    default:
+      
+  }
+}
+var textV=ctx.vars.emailETM.textContent.toString();
+//remove the old country node created by the(old) input form
+if(ctx.vars.emailETM.@updateTextManually!=true && ctx.vars.emailETM.@updateTextManually!='true' ){
+textV=web_generateTextVersionEmailETM_etmObject(ctx.vars.emailETM);
+ctx.vars.emailETM.textContent=textV;
+}
+ctx.vars.emailETM.country=<country/>;
+ctx.delivery.content.content.emailETM=ctx.vars.emailETM;
+ctx.delivery.content.html.source=web_generateHTML_etmObject(ctx.vars.emailETM);
+
+ctx.delivery.content.content.emailETM.textContent=textV;
+ctx.delivery.content.text.source=textV.toString();
+
+      // return next activity
+      return "writer2";
+    }
+  
+    if ( strActivity == "writer2" )
+    {
+      
+      this.ctx.delivery.@xtkschema = "nms:delivery"
+
+      var writerActivity = new NL.WebForm.WriterActivity(this, <writer img="nms:activities/writer.png" label="Storage" mask="0" name="writer2" reconciliationStrategy="none" updateOnly="true" x="2056" y="24">
+      <transitions>
+        <next enabled="true" name="next" target="script3" x="0" y="0"/>
+      </transitions>
+      <key operation="update" xpath="/"/>
+    </writer>)
+      writerActivity.write(this.ctx.delivery)
+        
+
+      // updating subscriptions
+      this.saveSubscriptions(this.ctx.delivery.@id)
+
+      return "script3"
+    }
+  
+    if ( strActivity == "writer22" )
+    {
+      
+      this.ctx.delivery.@xtkschema = "nms:delivery"
+
+      var writerActivity = new NL.WebForm.WriterActivity(this, <writer img="nms:activities/writer.png" label="Storage" mask="0" name="writer22" reconciliationStrategy="none" updateOnly="true" x="2200" y="632">
+      <transitions>
+        <next enabled="true" name="next" target="script33" x="0" y="0"/>
+      </transitions>
+      <key operation="update" xpath="/"/>
+    </writer>)
+      writerActivity.write(this.ctx.delivery)
+        
+
+      // updating subscriptions
+      this.saveSubscriptions(this.ctx.delivery.@id)
+
+      return "script33"
+    }
+  
+    return "";
+  }
+
+/** Evaluate the current score.
+  *
+  * @return the score. */
+  Form.prototype.getScore = function() {
+    var score = 0;
+    
+    return score;
+  }
+  serverForm = new Form(request, "delivery");
+  if ( (request.parameters["__debug"] != undefined || request.parameters["_debug"] != undefined)
+    && request.getParameter("_uuid") == "f8947350-02e2-4d7f-9370-91c3fea853ba" )
+    serverForm.debug = true;
+  
+
+var hasError = false
+    response.addHeader("Pragma", "no-cache")
+response.addHeader("Cache-Control", "no-cache");
+response.addHeader("Expires", new Date().toGMTString());
+    
+      if( g_bCtxOnly )
+        response.setContentType("text/xml; charset=utf-8");
+      else
+        response.setContentType("text/html; charset=utf-8");
+  function addOptionalInput(serverForm) {
+    var strParameter = serverForm.getParameter("_preview");
+    if( strParameter.length != 0)
+      document.write('<input name="_preview" type="hidden" value="' + NL.XML.escapeAttribute(strParameter) + '"/>');
+    if( serverForm.request.parameters["_debug"] != null ||  serverForm.request.parameters["__debug"] != null  )
+      document.write('<input name="_debug" type="hidden" value="true"/>');
+    strParameter = serverForm.getParameter("_uuid");
+    if( strParameter.length != 0)
+      document.write('<input name="_uuid" type="hidden" value="' + NL.XML.escapeAttribute(strParameter) + '"/>');
+  }
+  function get_X_UA_Compatible_Browser() {
+    var strBrowserVersions='IE=9';
+    if ( NL.XTK.parseBoolean(getOption("XtkDashboard_DisableIE9Compatibility"), true) ) {
+        strBrowserVersions = getOption("XtkDashboard_CompatibilityBrowser");
+        strBrowserVersions = strBrowserVersions ? strBrowserVersions : 'IE=edge';
+    }
+    return strBrowserVersions;
+  }
+    
+try {
+    
+    //========== START INIT ACTIVITIES ===========
+
+  
+
+  if( typeof request.savedCtx != "undefined" ) {
+    // context has been loaded from a history
+    ctx = serverForm.loadContext(request.savedCtx);
+    
+  }
+  else {
+    ctx = serverForm.loadContext();
+    
+
+    // in debug mode the tmp is sent to the client as _tmp, we need to delete
+    // this node to avoid any side effect
+    delete ctx._tmp;
+  }
+
+  // ctx.@lang can come from a saved context and in this case it should overwrite
+  // the locale set by the FormBase (that is the @lang default value BTW).
+    
+  // authentication
+  
+    if( !   
+        serverForm.checkAuthentication(response)
+      )
+    return;
+
+      
+    serverForm.setTranslationLocale(NL.session.locale.getLocale());
+        
+
+  if( NL.isEmpty(ctx.@date) )
+    ctx.@date = NL.XTK.formatDateTime(getCurrentDate(), '');
+
+      
+  var uuid      = request.getParameter("_uuid")
+  
+  var tmStart   = NL.XTK.parseDateTime("", null)
+  var tmEnd     = NL.XTK.parseDateTime("", null)
+    
+  var tmCurrent = xtk.session.GetServerTime()
+  if ( uuid != "f8947350-02e2-4d7f-9370-91c3fea853ba" 
+      && ((tmStart != null && tmCurrent < tmStart)
+       || (tmEnd != null && tmCurrent > tmEnd)))
+    throw "closedFormLog"
+  if ( ctx.@_target == undefined )
+    ctx.@_target = "web"
+  
+  serverForm.setUserInfo(xtk.session.GetUserInfo());
+  serverForm.setTimezone("_inherit_");
+
+  
+
+  
+  var bHasJumped = false;
+  var strJumpTransition = "";
+
+  
+  
+  if( serverForm.request.getAttribute && serverForm.request.getAttribute("com.neolane.abstractForm.jump") != "" ) {
+    if ( request.parameters["__debug"] != null || request.parameters["_debug"] != null )
+      serverForm.debug = true;
+
+    if( request.getParameter("userAction") == "previous" &&
+        serverForm.request.getAttribute("com.neolane.abstractForm.jump") == "DEVAPP213" ) {
+      // we are return from a jump : remove external activities
+      do
+        delete ctx.activityHistory.activity[0];
+      while ( ctx.activityHistory.activity[0].@from != "DEVAPP213")
+    }
+    else
+      serverForm.pushActivityHistory("jump", request.getAttribute("com.neolane.abstractForm.jump"));
+
+    bHasJumped = true;
+    serverForm.m_bResetURL = true;
+    request.setAttribute("com.neolane.abstractForm.jump", "");
+  }
+
+  if ( ctx.activityHistory && ctx.activityHistory.activity[0] )
+    strCurrentActivity = ctx.activityHistory.activity[0].@name.toString();
+
+  if ( strCurrentActivity.length == 0 && ctx.@_historyId.length() == 0 ) {
+  
+    // first execution of the form, no current activity defined.
+    // setting default values
+    ctx.vars.isExistingNewField = "0";
+    
+    ctx.vars.isNewBlock = "-1";
+    
+    ctx.vars.textVersion = "test";
+    
+    ctx.vars.error = "0";
+    
+    ctx.vars.isSaved = "0";
+    
+    ctx.vars.selectedBlock = "0";
+    
+    // loading parameters
+    if( serverForm.request.parameters["id"] )
+      ctx.delivery.@id = serverForm.getParameter("id", "");
+    if ( ctx.delivery.@id == undefined
+      || ctx.delivery.@id == "" )
+      throw serverForm.getLocalizableString("requiredParameter", "id");
+    
+    ctx.@["webApp-id"] = 104820310;
+    if ( request.parameters["origin"] != undefined )
+      ctx.@origin = request.parameters["origin"];
+    else if ( request.getParameter("_uuid") == "f8947350-02e2-4d7f-9370-91c3fea853ba" )
+      ctx.@origin = "neolane";
+    if( request.parameters["guestId"] )
+      ctx.@guestId = request.parameters["guestId"];
+  
+      if( ctx.@_folderModel.length() == 0 )
+        ctx.@_folderModel = "nmsDelivery";
+      if ( request.parameters["_logId"] != undefined ) {
+        // load response from database (allowed only if the uuid is valid)
+        if ( request.getParameter("_uuid") == "f8947350-02e2-4d7f-9370-91c3fea853ba" ) {
+          var logId     = request.getParameter("_logId");
+          var targetId  = request.getParameter("_targetId");
+        
+          var xmlSchema = null;
+          
+          serverForm.loadResponse(logId, "webAppLogRcp", "/webAppLog", xmlSchema);
+      
+      }
+      else
+          throw xtk_formbase.logIdRequiredUUID();
+    }
+
+    serverForm.updateContextWithOriginDeliveryId();
+    // go to the first page activity
+    strCurrentActivity = serverForm.findNextActivity();
+    serverForm.pushActivityHistory(strCurrentActivity);
+  }
+  else if( bHasJumped ) {
+    if( strCurrentActivity && strJumpTransition ) {
+      // Activate the transition on the activity in order to get the next page
+      strCurrentActivity = serverForm.findNextActivity(strCurrentActivity, strJumpTransition);
+      serverForm.pushActivityHistory(strCurrentActivity);
+    }
+    else if( request.getParameter("userAction") != "previous" ) {
+      // go to the first page activity
+      strCurrentActivity = serverForm.findNextActivity();
+      serverForm.pushActivityHistory(strCurrentActivity);
+    }
+    else
+      strCurrentActivity = serverForm.popActivityHistory();
+  }
+  else {
+    //
+    // checking the context
+    //
+    var strAction   = request.getParameter("userAction");
+    var enableLogs  = strAction == "previous" ? false : true;
+
+    if ( strAction == "next" ) {
+      // check if the transition enable logs or not
+      var transition = serverForm.findTransition(strCurrentActivity, request.parameters["transition"]);
+      if ( transition != undefined )
+        enableLogs = transition.errors;
+    }
+
+    
+    if ( strCurrentActivity == "htmlPage72" ) {
+      var cleansedValue = null;
+      
+    }
+    
+    if ( strCurrentActivity == "htmlPage7" ) {
+      var cleansedValue = null;
+      
+    }
+    
+    if ( strCurrentActivity == "htmlPage5" ) {
+      var cleansedValue = null;
+      
+    }
+    
+    if ( strCurrentActivity == "htmlPage32" ) {
+      var cleansedValue = null;
+      
+    }
+    
+    if ( strCurrentActivity == "htmlPage4" ) {
+      var cleansedValue = null;
+      
+    }
+    
+    if ( strCurrentActivity == "htmlPage" ) {
+      var cleansedValue = null;
+      
+    }
+    
+    if ( strCurrentActivity == "htmlPage2" ) {
+      var cleansedValue = null;
+      
+    }
+    
+    if ( strCurrentActivity == "htmlPage3" ) {
+      var cleansedValue = null;
+      
+    }
+    
+    if ( serverForm.hasErrors() == false ) {
+      // apply the action
+      if ( strAction == "previous" )
+        strCurrentActivity = serverForm.popActivityHistory();
+      else if( strAction == "next" || strAction == "submit" ) {
+        // move to the next activity
+        strCurrentActivity = serverForm.findNextActivity(strCurrentActivity, request.parameters["transition"]);
+        serverForm.pushActivityHistory(strCurrentActivity);
+      }
+      else if( ctx.@_historyId.toString() != "" ) {
+        // from historized last activity
+        strCurrentActivity = ctx.@lastActivity;
+        if((typeof strCurrentActivity) != 'string') {
+          // if this is not a string we need to convert it to one
+          strCurrentActivity = String(strCurrentActivity);
+        }
+        serverForm.pushActivityHistory(strCurrentActivity);
+      }
+    }
+  }
+
+  
+
+  var bIsInHtmlPage = false;
+  
+    if ( strCurrentActivity == "htmlPage72" )
+      bIsInHtmlPage = true;
+  
+    if ( strCurrentActivity == "htmlPage7" )
+      bIsInHtmlPage = true;
+  
+    if ( strCurrentActivity == "htmlPage5" )
+      bIsInHtmlPage = true;
+  
+    if ( strCurrentActivity == "htmlPage32" )
+      bIsInHtmlPage = true;
+  
+    if ( strCurrentActivity == "htmlPage4" )
+      bIsInHtmlPage = true;
+  
+    if ( strCurrentActivity == "htmlPage" )
+      bIsInHtmlPage = true;
+  
+    if ( strCurrentActivity == "htmlPage2" )
+      bIsInHtmlPage = true;
+  
+    if ( strCurrentActivity == "htmlPage3" )
+      bIsInHtmlPage = true;
+  
+
+  // We have jumped in an other webApp/report just quit
+  if( strCurrentActivity == "inExternalAbstractForm" )
+    return
+  var pagePosition = serverForm.getCurrentPagePosition()
+  var pageCount    = serverForm.getPageCount()
+
+  if ( serverForm.debug == false )
+    // score is sent to the client only if parameter _uuid is available (debug purpose only)
+    delete ctx.@score
+
+  var delivery = ctx.delivery;
+
+    // handle each redirect defined in end pages before writing any things to the output buffer
+    
+
+  //========== END INIT ACTIVITIES ===========
+  
+}
+catch (e)
+{
+  hasError = true
+  try{
+    logError('[nms:webApp Error] ' + e)
+  }
+  catch(e){/* do not throw logError */}
+    if( !g_bNoRendering )
+    {
+    
+%><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+<head>
+<meta http-equiv="MSThemeCompatible" content="Yes"/>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<link rel="stylesheet" href="/nl/webForms/defaultWebApp.css" type="text/css"/>
+<style type="text/css">
+      html {
+        font-size: 0.6666666666666666em;
+      }
+      /* Enter here anything loaded over the CSS */</style>
+<title><%
+            if( typeof serverForm !== "undefined" )
+              document.write(serverForm.getLocalizableString("errorPage.@label"))
+            else
+              document.write("Error")
+          %></title>
+</head>
+<body>
+<form method="post" name="page" id="page-form">
+<div id="page" class="page">
+<div id="dashboardHeader"> </div>
+<div id="pagebody-page" class="pagebody"><%
+    if ( serverForm.debug )
+    {
+      
+      if( canShowErrors() ) {
+        document.writeln("<div id='globalError'>" + e + "</div>")
+
+        if( e.stack ) {
+          document.writeln("<pre style=\"font-family: monospace; font-weight: bold; color: red;\">" + e.stack.replace(/(?:\n@:0)?\s+$/m, '').replace(/^\(/gm, '{anonymous}(') + "</pre>");
+        }
+      }
+
+      document.writeln("<pre id='DebugConsole'>" + NL.XML.escape(serverForm.ctx.toXMLString()) + "</pre>")
+    
+    }
+    else if( e === "closedFormLog" )
+    {
+      
+          document.write(serverForm.getLocalizableString("closedFormLog"));
+        
+    }
+    else
+    {
+    %><table id="tablebody-errorPage" class="pagebody">
+<tr>
+<td><table style="color: red;">
+<tr>
+<td style="vertical-align: middle; padding-left: 0.5em;"><img src="/xtk/img/error.png"/></td>
+<td style="vertical-align: middle; padding: 1em;">
+<p><%= serverForm.getLocalizableString("errorPage.endPage.strings.line1.@value") %></p>
+<p><%= serverForm.getLocalizableString("errorPage.endPage.strings.line2.@value") %></p>
+</td>
+</tr>
+</table></td>
+</tr>
+</table><%
+    } // web-app errorPage
+    %></div>
+</div>
+</form>
+</body>
+</html><%
+  }
+  else
+    document.write(e + "\n\n" + ctx.toXMLString())
+}
+try {
+    if( !hasError && !g_bNoRendering )
+    {
+      if( !bIsInHtmlPage )
+      {
+%><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html>
+<head>
+<meta http-equiv="X-UA-Compatible" content="&lt;% document.writeraw(get_X_UA_Compatible_Browser()); %&gt;"/>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/><%
+              NL.client.require('/strings/xtk/formbase.js');
+            
+            NL.client.require('/nl/core/controls.js', '/nl/lib/jQuery/js/jquery.js', '/nl/core/uicontroller.js');
+            
+              NL.client.require('/nl/core/shared/dashboard.js');
+            %><title><%= serverForm.getLocalizableString("properties.@windowTitle") %></title><% %>
+<link rel="stylesheet" href="/nl/webForms/defaultWebApp.css" type="text/css"/>
+<style type="text/css">
+      html {
+        font-size: 0.6666666666666666em;
+      }
+      /* Enter here anything loaded over the CSS */</style><%==NL.client.deps()%>
+<script type="text/javascript"><%== serverForm.genClientSessionInitCode(serverForm.bNoAuthentication) %>
+
+
+        var bAnimation = "&lt;%= request.getParameter('_banimation') %&gt;";
+        var chartRendering = ("1"==1)? "postV6" : "preV6";
+
+        &lt;%
+          var locale = ctx.@lang.toString()
+          if( locale == "" )
+            locale = getCurrentLocale()
+        %&gt;
+      
+        $(function() {
+          
+        }
+        );</script>
+</head>
+<body class="&lt;%==NL.XML.escapeAttribute(serverForm.getParameter(&quot;_className&quot;).length &gt; 0 ? serverForm.getParameter(&quot;_className&quot;) : &quot;&quot;) %&gt;">
+<div class="loading" id="divLoading" style="display:none;">
+<div><%= serverForm.getLocalizableString('loading') %></div>
+<div id="jsSpinner"> </div>
+</div><% }} %><%
+    if ( strCurrentActivity == "htmlPage72" ) {
+      function webAppize_htmlPage72() {
+        %><%NL.client.require('/nl/core/controls.js','/nl/core/uicontroller.js','/strings/xtk/formbase.js') %><%==NL.client.deps()%><script type="text/javascript"><%== serverForm.genClientSessionInitCode(serverForm.bNoAuthentication) %>
+
+      jQuery(document).ready(function($) {
+      
+      htmlPage72Form.prototype = new UIController()
+      document.controller = new htmlPage72Form()
+
+      var $form = $("form");
+      if( NL.isEmpty($form.attr("id")) )
+        $form.attr("id", "page-form");
+      else
+        document.controller.formId = $form.attr("id");
+
+      
+      $form.append('<input name="ctx" type="hidden"/>');
+      $form.attr("method", "post");
+
+      $form.append('<input name="userAction" type="hidden"/>');
+      $form.append('<input name="transition" type="hidden"/>');
+      <% if ( serverForm.debug ) { %>
+      $("body").append('<pre id="DebugConsole"></pre><pre id="logs"><ul></ul></pre>');
+      g_debugConsole = new DebugConsole(document.controller);
+      <% } %>
+
+      document.controller.notifyAllObservers();
+
+      <%
+
+      if ( serverForm.hasErrors() ) {
+        var divError = "<div id='errorReport' class='errorReport'>"
+        for( var id in serverForm.aErrors )
+          divError += "<div>" + serverForm.aErrors[id] + "</div>"
+        divError += "</div>"
+
+      %>
+
+      $("body").append('<%== NL.JS.escape(divError) %>');
+      $("#errorReport").addClass("ui-state-error").addClass("ui-corner-all");
+
+      $("head").prepend('<link rel="stylesheet" href="/nl/core/webAppError.css" type="text/css" />');
+      <% }; %>
+
+      
+      var el =  document.createElement("div");
+      el.innerHTML = "";
+      document.body.appendChild(el);
+
+     });
+     
+        function htmlPage72Form()
+        {
+&lt;%
+  // remove tmp from the context (rename it to _tmp in debug)
+  var tmp = ctx.tmp
+  if ( tmp != undefined )
+  {
+    if ( serverForm.debug )
+      ctx.tmp.setName("_tmp")
+    else
+      delete ctx.tmp
+  }
+  if ( !serverForm.debug )
+    XML.prettyPrinting = false
+  else
+    XML.prettyPrinting = true
+
+%&gt;
+          this.ctx = parseXMLString("<%== ctx.toXMLString().replace(/\\/g, "\\\\").replace(/\"/g, "\\\"").replace(/\n/g, "\\n\" + \n\"") %>")
+        
+&lt;%
+  if ( tmp != undefined )
+  {
+    if ( serverForm.debug )
+      ctx._tmp.setName("tmp")
+    else
+      ctx.tmp = tmp
+  }
+%&gt;
+          this.onValueChanged =
+          { 
+            "default": null
+          }
+        
+        }
+
+  </script><%
+      }
+      if( !hasError && !g_bNoRendering ) {
+      %><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+  <head><% webAppize_htmlPage72(); %><!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-KK94CHFLLe+nY2dmCWGMq91rCGa5gtU4mk92HdvYe+M/SXH301p5ILy+dN9+nJOZ" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" integrity="sha384-Ay26V7L8bsJTsX9Sxclnvsn+hkdiwRnrjZJXqKmkIDobPgIIWBOVguEcQQLDuhfN" crossorigin="anonymous">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.4.12/ace.js" integrity="sha384-UXw3wi5BiYWZhzAanFWIr5Y05huSNCRyCeO9MFq9Z7TErfqx+G/jttCrEdjyLxK4" crossorigin="anonymous"></script>
+    <style>
+      .selected {
+        background-color: #666;
+        color: #fff;
+      }
+     #aceModal {
+        display: block;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background-color: white;
+        padding: 20px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+  
+      }
+      #aceEditor {
+      height:400px;
+        width:100%;
+      resize: both;
+      }
+      #saveButton, #cancelButton {
+        margin-top: 10px;
+      }
+    </style>
+    <script>
+      $(window).scroll(function() {
+        sessionStorage.scrollTop = $(this).scrollTop();
+      });
+      $(document).ready(function() {
+        if (sessionStorage.scrollTop != "undefined") {
+          $(window).scrollTop(sessionStorage.scrollTop);
+        }
+      });
+    </script>
+  </head>
+  <body onload="loadBody()" style="background-color:#f5f5f5ee">
+  <form>
+              <div class="container">
+                  <h3>Configure text version</h3>
+                  <br />
+                  <span>Click the button if you want to see a refreshed text version using the last updated ETM. This information won´t be saved until you click on "save".</span>
+                  <br/>
+                  <button class="btn btn-success" id="refreshTextVersion" onclick="document.controller.submit('next','_self','generateTextVersion');" type="button">Get text version</button>
+                  <br />  
+                  <br/>    
+                  <input type="checkbox" id="updateTextVersionManually" onclick="onChangeUpdateTxt();" name="updateTextVersionManually">
+                  <label for="updateTextVersionManually">Update text version manually</label>
+                  <br/>
+                  <span> If enabled, Adobe won´t take into account changes made in ETM and will always use the text version configured below. If not enabled, Adobe will automatially calculate the text version every time the HTML is updated<br>
+                  <br /> 
+                    <div id="aceEditor"></div>
+                    <button id="saveButton" onclick="onClickSaveButton();">Save</button>
+                    <button id="cancelButton" onclick="onClickCancelButton();">Cancel</button>
+                  </div>
+                </div>
+        
+                         <script> 
+                         function decodeHtmlEntities(html) {
+
+                          const txt = document.createElement("textarea");
+                          txt.innerHTML = html;
+                          
+                          
+                          return txt.value;
+                        }
+                        function replaceNbsp(html){
+                         var nbsp=new RegExp("&nbsp;","g");
+                         var htmlReplaced=html.replace(nbsp,"#nbsp#");
+                         return htmlReplaced;
+                        }
+                        function returnNbsp(html){
+                         var nbsp=new RegExp("#nbsp#","g");
+                         var htmlReplaced=html.replace(nbsp,"&nbsp;");
+                         return htmlReplaced;
+                        }
+                        function getContentDecode(originalContent)
+                        {
+                            var content1=replaceNbsp(originalContent);    
+                            
+                            var content2=decodeHtmlEntities(content1);
+                            
+                            var content3=returnNbsp(content2);
+                            return content3;
+                        }
+
+                        function loadBody()
+                        {
+                          openAceEditor();
+                          if(document.controller.ctx.getElementsByTagName("emailETM")[0].getAttribute("updateTextManually")=='true'){
+                            document.getElementById("updateTextVersionManually").checked=true;
+                            }
+                          else{
+                            document.getElementById("updateTextVersionManually").checked=false;
+                          }
+                        }
+                        
+                        
+                        function openAceEditor() {
+                         var aceEditor = ace.edit('aceEditor');    
+                         aceEditor.setTheme('ace/theme/chrome');
+                         aceEditor.session.setMode('ace/mode/ejs');
+                         var originalContent=getContentDecode(document.controller.ctx.getElementsByTagName("vars")[0].getElementsByTagName("textContent")[0].innerHTML);
+                         
+                         aceEditor.setValue(originalContent, -1);
+                         aceEditor.setOptions({
+                                  enableBasicAutocompletion: false,
+                                  enableLiveAutocompletion: false,
+                                  wrap:true,
+                                  indentedSoftWrap:false
+                                });
+                         aceEditor.setShowPrintMargin(false);
+                         }
+                         function onClickSaveButton()
+                         {
+                           var aceEditor = ace.edit('aceEditor');    
+                          document.controller.setValue('/ctx/vars/googleAnnotationsVar', aceEditor.getValue(), 'vars_googleAnnotations'); 
+                          document.controller.submit('next','_self','backToMain');
+                         }
+                         function onClickCancelButton()
+                         {
+                          document.controller.submit('next','_self','backToMain');
+                         }
+                         function onClickSaveButton()
+                         {
+                           var aceEditor = ace.edit('aceEditor');    
+                          document.controller.ctx.getElementsByTagName("emailETM")[0].getElementsByTagName("textContent")[0].childNodes[0].nodeValue=aceEditor.getValue();
+                          document.controller.submit('next','_self','backToMain');
+                         }
+                         function onClickCancelButton()
+                         {
+                          document.controller.submit('next','_self','backToMain');
+                         }
+                         function onChangeUpdateTxt()
+                         {
+                          document.controller.ctx.getElementsByTagName("emailETM")[0].setAttribute("updateTextManually",document.getElementById("updateTextVersionManually").checked);
+                         }
+
+                        </script>
+</form>
+                </body>
+              </html>
+<%
+      }
+    }
+    %><%
+    if ( strCurrentActivity == "htmlPage7" ) {
+      function webAppize_htmlPage7() {
+        %><%NL.client.require('/nl/core/controls.js','/nl/core/uicontroller.js','/strings/xtk/formbase.js') %><%==NL.client.deps()%><script type="text/javascript"><%== serverForm.genClientSessionInitCode(serverForm.bNoAuthentication) %>
+
+      jQuery(document).ready(function($) {
+      
+      htmlPage7Form.prototype = new UIController()
+      document.controller = new htmlPage7Form()
+
+      var $form = $("form");
+      if( NL.isEmpty($form.attr("id")) )
+        $form.attr("id", "page-form");
+      else
+        document.controller.formId = $form.attr("id");
+
+      
+      $form.append('<input name="ctx" type="hidden"/>');
+      $form.attr("method", "post");
+
+      $form.append('<input name="userAction" type="hidden"/>');
+      $form.append('<input name="transition" type="hidden"/>');
+      <% if ( serverForm.debug ) { %>
+      $("body").append('<pre id="DebugConsole"></pre><pre id="logs"><ul></ul></pre>');
+      g_debugConsole = new DebugConsole(document.controller);
+      <% } %>
+
+      document.controller.notifyAllObservers();
+
+      <%
+
+      if ( serverForm.hasErrors() ) {
+        var divError = "<div id='errorReport' class='errorReport'>"
+        for( var id in serverForm.aErrors )
+          divError += "<div>" + serverForm.aErrors[id] + "</div>"
+        divError += "</div>"
+
+      %>
+
+      $("body").append('<%== NL.JS.escape(divError) %>');
+      $("#errorReport").addClass("ui-state-error").addClass("ui-corner-all");
+
+      $("head").prepend('<link rel="stylesheet" href="/nl/core/webAppError.css" type="text/css" />');
+      <% }; %>
+
+      
+      var el =  document.createElement("div");
+      el.innerHTML = "";
+      document.body.appendChild(el);
+
+     });
+     
+        function htmlPage7Form()
+        {
+&lt;%
+  // remove tmp from the context (rename it to _tmp in debug)
+  var tmp = ctx.tmp
+  if ( tmp != undefined )
+  {
+    if ( serverForm.debug )
+      ctx.tmp.setName("_tmp")
+    else
+      delete ctx.tmp
+  }
+  if ( !serverForm.debug )
+    XML.prettyPrinting = false
+  else
+    XML.prettyPrinting = true
+
+%&gt;
+          this.ctx = parseXMLString("<%== ctx.toXMLString().replace(/\\/g, "\\\\").replace(/\"/g, "\\\"").replace(/\n/g, "\\n\" + \n\"") %>")
+        
+&lt;%
+  if ( tmp != undefined )
+  {
+    if ( serverForm.debug )
+      ctx._tmp.setName("tmp")
+    else
+      ctx.tmp = tmp
+  }
+%&gt;
+          this.onValueChanged =
+          { 
+            "default": null
+          }
+        
+        }
+
+  </script><%
+      }
+      if( !hasError && !g_bNoRendering ) {
+      %><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+  <head><% webAppize_htmlPage7(); %><!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-KK94CHFLLe+nY2dmCWGMq91rCGa5gtU4mk92HdvYe+M/SXH301p5ILy+dN9+nJOZ" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" integrity="sha384-Ay26V7L8bsJTsX9Sxclnvsn+hkdiwRnrjZJXqKmkIDobPgIIWBOVguEcQQLDuhfN" crossorigin="anonymous">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.4.12/ace.js" integrity="sha384-UXw3wi5BiYWZhzAanFWIr5Y05huSNCRyCeO9MFq9Z7TErfqx+G/jttCrEdjyLxK4" crossorigin="anonymous"></script>
+    <!--<script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.4.12/ext-language_tools.js"></script>-->
+    <style>
+      .selected {
+        background-color: #666;
+        color: #fff;
+      }
+     #aceModal {
+        display: block;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background-color: white;
+        padding: 20px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+  
+      }
+      #aceEditor {
+      height:400px;
+        width:100%;
+      resize: both;
+      }
+      #saveButton, #cancelButton {
+        margin-top: 10px;
+      }
+    </style>
+    <script>
+      $(window).scroll(function() {
+        sessionStorage.scrollTop = $(this).scrollTop();
+      });
+      $(document).ready(function() {
+        if (sessionStorage.scrollTop != "undefined") {
+          $(window).scrollTop(sessionStorage.scrollTop);
+        }
+      });
+    </script>
+  </head>
+  <body onload="openAceEditor()" style="background-color:#f5f5f5ee">
+  <form>
+              <div class="container">
+                  <br />
+                  <a href="https://developers.google.com/workspace/gmail/promotab/overview" target="_blank"> Google annotations info </a>
+                  <br />                  
+                  <h3>Configure google annotations</h3>
+                  <br /> 
+                    <div id="aceEditor"></div>
+                    <button id="saveButton" onclick="onClickSaveButton();">Save</button>
+                    <button id="cancelButton" onclick="onClickCancelButton();">Cancel</button>
+                  </div>
+                </div>
+        
+                         <script>
+                         function openAceEditor() {
+                         var aceEditor = ace.edit('aceEditor');    
+                         aceEditor.setTheme('ace/theme/chrome');
+                         aceEditor.session.setMode('ace/mode/ejs');
+                         aceEditor.setValue(getContentDecode(document.controller.ctx.getElementsByTagName("vars")[0].getElementsByTagName("googleAnnotationsVar")[0].innerHTML), -1);
+                         aceEditor.setOptions({
+                                  enableBasicAutocompletion: false,
+                                  enableLiveAutocompletion: false,
+                                  wrap:true,
+                                  indentedSoftWrap:false
+                                });
+                         aceEditor.setShowPrintMargin(false);
+                         }
+                         
+                         function onClickSaveButton()
+                         {
+                           var aceEditor = ace.edit('aceEditor');    
+                          document.controller.setValue('/ctx/vars/googleAnnotationsVar', aceEditor.getValue(), 'vars_googleAnnotations'); 
+                          document.controller.submit('next','_self','backToMain');
+                         }
+                         function onClickCancelButton()
+                         {
+                          document.controller.submit('next','_self','backToMain');
+                         }
+                         function decodeHtmlEntities(html) {
+
+                          const txt = document.createElement("textarea");
+                          txt.innerHTML = html;
+                          
+                          
+                          return txt.value;
+                        }
+                        function replaceNbsp(html){
+                         var nbsp=new RegExp("&nbsp;","g");
+                         var htmlReplaced=html.replace(nbsp,"#nbsp#");
+                         return htmlReplaced;
+                        }
+                        function returnNbsp(html){
+                         var nbsp=new RegExp("#nbsp#","g");
+                         var htmlReplaced=html.replace(nbsp,"&nbsp;");
+                         return htmlReplaced;
+                        }
+                        function getContentDecode(originalContent)
+                        {
+                            var content1=replaceNbsp(originalContent);    
+                            
+                            var content2=decodeHtmlEntities(content1);
+                            
+                            var content3=returnNbsp(content2);
+                            return content3;
+                        }
+
+
+                        </script>
+</form>
+                </body>
+              </html>
+<%
+      }
+    }
+    %><%
+    if ( strCurrentActivity == "htmlPage5" ) {
+      function webAppize_htmlPage5() {
+        %><%NL.client.require('/nl/core/controls.js','/nl/core/uicontroller.js','/strings/xtk/formbase.js') %><%==NL.client.deps()%><script type="text/javascript"><%== serverForm.genClientSessionInitCode(serverForm.bNoAuthentication) %>
+
+      jQuery(document).ready(function($) {
+      
+      htmlPage5Form.prototype = new UIController()
+      document.controller = new htmlPage5Form()
+
+      var $form = $("form");
+      if( NL.isEmpty($form.attr("id")) )
+        $form.attr("id", "page-form");
+      else
+        document.controller.formId = $form.attr("id");
+
+      
+      $form.append('<input name="ctx" type="hidden"/>');
+      $form.attr("method", "post");
+
+      $form.append('<input name="userAction" type="hidden"/>');
+      $form.append('<input name="transition" type="hidden"/>');
+      <% if ( serverForm.debug ) { %>
+      $("body").append('<pre id="DebugConsole"></pre><pre id="logs"><ul></ul></pre>');
+      g_debugConsole = new DebugConsole(document.controller);
+      <% } %>
+
+      document.controller.notifyAllObservers();
+
+      <%
+
+      if ( serverForm.hasErrors() ) {
+        var divError = "<div id='errorReport' class='errorReport'>"
+        for( var id in serverForm.aErrors )
+          divError += "<div>" + serverForm.aErrors[id] + "</div>"
+        divError += "</div>"
+
+      %>
+
+      $("body").append('<%== NL.JS.escape(divError) %>');
+      $("#errorReport").addClass("ui-state-error").addClass("ui-corner-all");
+
+      $("head").prepend('<link rel="stylesheet" href="/nl/core/webAppError.css" type="text/css" />');
+      <% }; %>
+
+      
+      var el =  document.createElement("div");
+      el.innerHTML = "";
+      document.body.appendChild(el);
+
+     });
+     
+        function htmlPage5Form()
+        {
+&lt;%
+  // remove tmp from the context (rename it to _tmp in debug)
+  var tmp = ctx.tmp
+  if ( tmp != undefined )
+  {
+    if ( serverForm.debug )
+      ctx.tmp.setName("_tmp")
+    else
+      delete ctx.tmp
+  }
+  if ( !serverForm.debug )
+    XML.prettyPrinting = false
+  else
+    XML.prettyPrinting = true
+
+%&gt;
+          this.ctx = parseXMLString("<%== ctx.toXMLString().replace(/\\/g, "\\\\").replace(/\"/g, "\\\"").replace(/\n/g, "\\n\" + \n\"") %>")
+        
+&lt;%
+  if ( tmp != undefined )
+  {
+    if ( serverForm.debug )
+      ctx._tmp.setName("tmp")
+    else
+      ctx.tmp = tmp
+  }
+%&gt;
+          this.onValueChanged =
+          { 
+            "default": null
+          }
+        
+        }
+
+  </script><%
+      }
+      if( !hasError && !g_bNoRendering ) {
+      %><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+<head><% webAppize_htmlPage5(); %><!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    
+    <title></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-KK94CHFLLe+nY2dmCWGMq91rCGa5gtU4mk92HdvYe+M/SXH301p5ILy+dN9+nJOZ" crossorigin="anonymous">
+ <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+    
+    <style>
+      
+        .selected
+        {
+            background-color: #666;
+            color: #fff;
+        }
+    </style>
+    <script>
+        $(window).scroll(function () {
+            sessionStorage.scrollTop = $(this).scrollTop();
+        });
+        $(document).ready(function () {
+            if (sessionStorage.scrollTop != "undefined") {
+                $(window).scrollTop(sessionStorage.scrollTop);
+            }
+        });
+</script>
+</head>
+
+<body>
+<div class="container">
+<form>
+<br/>
+<%if(ctx.vars.errorCodeWfTypeId!=0){%>
+
+<h2>Action required</h2>
+<br/>
+<%if(ctx.vars.errorCodeWfTypeId==3){%>
+<button id="btnPrevious" type="button" class="btn btn-success" onclick="document.controller.submit('next','_self','save');">Save</button>
+<%}%>
+<br/>
+<%==ctx.vars.wireframeBlockTypeIDRefresh%>
+<br/><br/>
+
+<%}else if(ctx.vars.errorCodeWfTypeId==0){%>
+<h2>No action required. Modules are refreshed</h2>
+
+<%}%>
+<br/><br/>
+<%if(ctx.vars.errorCodeWfTypeId!=3){%>
+<button id="btnPrevious" type="button" class="btn btn-success" onclick="document.controller.submit('next','_self','previous');">Previous</button>
+<%}%>
+<%if(ctx.vars.emailETM.@countryCode==""){%>
+<button id="btnPrevious" type="button" class="btn btn-success" onclick="document.controller.submit('next','_self','save');">Save</button>
+<%}%>
+
+</form>
+</div>
+</body>
+</html><%
+      }
+    }
+    %><%
+    if ( strCurrentActivity == "htmlPage32" ) {
+      function webAppize_htmlPage32() {
+        %><%NL.client.require('/nl/core/controls.js','/nl/core/uicontroller.js','/strings/xtk/formbase.js') %><%==NL.client.deps()%><script type="text/javascript"><%== serverForm.genClientSessionInitCode(serverForm.bNoAuthentication) %>
+
+      jQuery(document).ready(function($) {
+      
+      htmlPage32Form.prototype = new UIController()
+      document.controller = new htmlPage32Form()
+
+      var $form = $("form");
+      if( NL.isEmpty($form.attr("id")) )
+        $form.attr("id", "page-form");
+      else
+        document.controller.formId = $form.attr("id");
+
+      
+      $form.append('<input name="ctx" type="hidden"/>');
+      $form.attr("method", "post");
+
+      $form.append('<input name="userAction" type="hidden"/>');
+      $form.append('<input name="transition" type="hidden"/>');
+      <% if ( serverForm.debug ) { %>
+      $("body").append('<pre id="DebugConsole"></pre><pre id="logs"><ul></ul></pre>');
+      g_debugConsole = new DebugConsole(document.controller);
+      <% } %>
+
+      document.controller.notifyAllObservers();
+
+      <%
+
+      if ( serverForm.hasErrors() ) {
+        var divError = "<div id='errorReport' class='errorReport'>"
+        for( var id in serverForm.aErrors )
+          divError += "<div>" + serverForm.aErrors[id] + "</div>"
+        divError += "</div>"
+
+      %>
+
+      $("body").append('<%== NL.JS.escape(divError) %>');
+      $("#errorReport").addClass("ui-state-error").addClass("ui-corner-all");
+
+      $("head").prepend('<link rel="stylesheet" href="/nl/core/webAppError.css" type="text/css" />');
+      <% }; %>$("#input168703819715834").click(function ()
+      {
+        
+        return document.controller.submit('next','')
+          
+      })
+      $("#input16870381971590").click(function ()
+      {
+        
+        return document.controller.submit('previous','')
+          
+      })
+      
+
+      
+      var el =  document.createElement("div");
+      el.innerHTML = "";
+      document.body.appendChild(el);
+
+     });
+     
+        function htmlPage32Form()
+        {
+&lt;%
+  // remove tmp from the context (rename it to _tmp in debug)
+  var tmp = ctx.tmp
+  if ( tmp != undefined )
+  {
+    if ( serverForm.debug )
+      ctx.tmp.setName("_tmp")
+    else
+      delete ctx.tmp
+  }
+  if ( !serverForm.debug )
+    XML.prettyPrinting = false
+  else
+    XML.prettyPrinting = true
+
+%&gt;
+          this.ctx = parseXMLString("<%== ctx.toXMLString().replace(/\\/g, "\\\\").replace(/\"/g, "\\\"").replace(/\n/g, "\\n\" + \n\"") %>")
+        
+&lt;%
+  if ( tmp != undefined )
+  {
+    if ( serverForm.debug )
+      ctx._tmp.setName("tmp")
+    else
+      ctx.tmp = tmp
+  }
+%&gt;
+          this.onValueChanged =
+          { 
+            "default": null
+          }
+        
+        }
+
+  </script><%
+      }
+      if( !hasError && !g_bNoRendering ) {
+      %><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+<head><% webAppize_htmlPage32(); %><!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    
+    <title></title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous" referrerpolicy="no-referrer"> 
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" integrity="sha384-tKLJeE1ALTUwtXlaGjJYM3sejfssWdAaWR2s97axw4xkiAdMzQjtOjgcyw0Y50KU" crossorigin="anonymous" referrerpolicy="no-referrer">
+ </head>    
+<body>
+<form>
+<div class="container">
+<h3>Select a block</h3>
+<input type="text" id="searchB" onkeyup="searchFunction()" placeholder="Search for names.." title="Type in a name" class=""> 
+<input type="text" id="searchF" onkeyup="searchFunctionFolder()" placeholder="Search for folder.." title="Type in a folder" class=""> 
+<% 
+   
+  var cond2="@wireframeBlockTypeID="+ctx.vars.wireframeBlockTypeName.split("#")[0]; 
+  
+  
+  var cond="[folder/@countryCode]='"+ctx.vars.emailETM.@countryCode+"'"; 
+ 
+       var fileResQ = xtk.queryDef.create(
+       <queryDef schema="ssg:wireframeBlock" operation="select">
+           <select>
+             <node expr="@label"/>
+             <node expr="@name"/>
+             <node expr="@lastModified"/>
+             <node expr="@id"/>
+             <node expr="[folder/@fullName]" alias="@fullName"/>
+           </select>
+           <where>
+             <condition expr={cond2}/>
+             <condition boolOperator="AND" expr={cond2}/>
+           </where>
+           </queryDef>);
+     
+
+ var wfBlock= fileResQ.ExecuteQuery();  %> 
+<button type="button" class="btn btn-success" data-nl-type="action" data-nl-action="next" id="input168703819715834">Save</button> 
+<button type="button" class="btn btn-secondary" data-nl-type="action" data-nl-action="previous" id="input16870381971590">Cancel</button> 
+<% for each(f in wfBlock){ %>
+<table id="imageT" class="table table-image">
+<tbody>
+<tr>
+<th>Label</th>
+<th>Name</th>
+<th>Last Modified</th>
+<th>Folder</th>
+<th></th>
+</tr>
+<tr>
+<td><%=f.@label%></td>
+<td><%=f.@name%></td>
+<td><%=f.@lastModified%></td>
+<td><%=f.@fullName%></td>
+<td><input type="radio" id="<%=f.@id%>" name="<%=f.@label%>#<%=f.@name%>" value="<%=f.@id%>" onclick="document.controller.setValue('/ctx/vars/blocks/@wireframeBlockID', this.value, 'vars_wireframeBlockID');document.controller.setValue('/ctx/vars/blocks/@wireframeBlockName', this.name, 'vars_wireframeBlockName');" class=""></td>
+</tr>
+</tbody>
+</table>
+<%}%></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe" crossorigin="anonymous"></script>
+<!-- Select2 CSS --> <!-- jQuery -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<!-- Select2 JS -->
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-beta.1/dist/js/select2.min.js"></script>
+<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.8.3/jquery.min.js"></script>
+<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.8.24/jquery-ui.min.js"></script>
+<script>
+function searchFunction() {
+  var input, filter, table, tr, td, i, txtValue;
+  input = document.getElementById("searchB");
+  filter = input.value.toUpperCase();
+  table = document.getElementById("imageT");
+  tr = table.getElementsByTagName("tr");
+  for (i = 0; i < tr.length; i++) {
+    td = tr[i].getElementsByTagName("td")[0];
+    if (td) {
+      txtValue = td.textContent || td.innerText;
+      if (txtValue.toUpperCase().indexOf(filter) > -1) {
+        tr[i].style.display = "";
+      } else {
+        tr[i].style.display = "none";
+      }
+    }       
+  }
+}
+function searchFunctionFolder() {
+  var input, filter, table, tr, td, i, txtValue;
+  input = document.getElementById("searchF");
+  filter = input.value.toUpperCase();
+  table = document.getElementById("imageT");
+  tr = table.getElementsByTagName("tr");
+  for (i = 0; i < tr.length; i++) {
+    td = tr[i].getElementsByTagName("td")[3];
+    if (td) {
+      txtValue = td.textContent || td.innerText;
+      if (txtValue.toUpperCase().indexOf(filter) > -1) {
+        tr[i].style.display = "";
+      } else {
+        tr[i].style.display = "none";
+      }
+    }       
+  }
+}
+</script>
+</form>
+</body>
+
+
+</body> </html><%
+      }
+    }
+    %><%
+    if ( strCurrentActivity == "htmlPage4" ) {
+      function webAppize_htmlPage4() {
+        %><%NL.client.require('/nl/core/controls.js','/nl/core/uicontroller.js','/strings/xtk/formbase.js') %><%==NL.client.deps()%><script type="text/javascript"><%== serverForm.genClientSessionInitCode(serverForm.bNoAuthentication) %>
+
+      jQuery(document).ready(function($) {
+      
+      htmlPage4Form.prototype = new UIController()
+      document.controller = new htmlPage4Form()
+
+      var $form = $("form");
+      if( NL.isEmpty($form.attr("id")) )
+        $form.attr("id", "page-form");
+      else
+        document.controller.formId = $form.attr("id");
+
+      
+      $form.append('<input name="ctx" type="hidden"/>');
+      $form.attr("method", "post");
+
+      $form.append('<input name="userAction" type="hidden"/>');
+      $form.append('<input name="transition" type="hidden"/>');
+      <% if ( serverForm.debug ) { %>
+      $("body").append('<pre id="DebugConsole"></pre><pre id="logs"><ul></ul></pre>');
+      g_debugConsole = new DebugConsole(document.controller);
+      <% } %>
+
+      document.controller.notifyAllObservers();
+
+      <%
+
+      if ( serverForm.hasErrors() ) {
+        var divError = "<div id='errorReport' class='errorReport'>"
+        for( var id in serverForm.aErrors )
+          divError += "<div>" + serverForm.aErrors[id] + "</div>"
+        divError += "</div>"
+
+      %>
+
+      $("body").append('<%== NL.JS.escape(divError) %>');
+      $("#errorReport").addClass("ui-state-error").addClass("ui-corner-all");
+
+      $("head").prepend('<link rel="stylesheet" href="/nl/core/webAppError.css" type="text/css" />');
+      <% }; %>
+
+      
+      var el =  document.createElement("div");
+      el.innerHTML = "";
+      document.body.appendChild(el);
+
+     });
+     
+        function htmlPage4Form()
+        {
+&lt;%
+  // remove tmp from the context (rename it to _tmp in debug)
+  var tmp = ctx.tmp
+  if ( tmp != undefined )
+  {
+    if ( serverForm.debug )
+      ctx.tmp.setName("_tmp")
+    else
+      delete ctx.tmp
+  }
+  if ( !serverForm.debug )
+    XML.prettyPrinting = false
+  else
+    XML.prettyPrinting = true
+
+%&gt;
+          this.ctx = parseXMLString("<%== ctx.toXMLString().replace(/\\/g, "\\\\").replace(/\"/g, "\\\"").replace(/\n/g, "\\n\" + \n\"") %>")
+        
+&lt;%
+  if ( tmp != undefined )
+  {
+    if ( serverForm.debug )
+      ctx._tmp.setName("tmp")
+    else
+      ctx.tmp = tmp
+  }
+%&gt;
+          this.onValueChanged =
+          { 
+            "default": null
+          }
+        
+        }
+
+  </script><%
+      }
+      if( !hasError && !g_bNoRendering ) {
+      %><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+<head>
+</head>
+<body style="" class=""><% webAppize_htmlPage4(); %><br>
+
+If you have duplicated a delivery from a campaign, <strong>save the campaign first</strong> and reopen and the delivery.
+
+<br>
+Error is <%=ctx.vars.error%>
+</body>
+</html><%
+      }
+    }
+    %><%
+    if ( strCurrentActivity == "htmlPage" ) {
+      function webAppize_htmlPage() {
+        %><%NL.client.require('/nl/core/controls.js','/nl/core/uicontroller.js','/strings/xtk/formbase.js') %><%==NL.client.deps()%><script type="text/javascript"><%== serverForm.genClientSessionInitCode(serverForm.bNoAuthentication) %>
+
+      jQuery(document).ready(function($) {
+      
+      htmlPageForm.prototype = new UIController()
+      document.controller = new htmlPageForm()
+
+      var $form = $("form");
+      if( NL.isEmpty($form.attr("id")) )
+        $form.attr("id", "page-form");
+      else
+        document.controller.formId = $form.attr("id");
+
+      
+      $form.append('<input name="ctx" type="hidden"/>');
+      $form.attr("method", "post");
+
+      $form.append('<input name="userAction" type="hidden"/>');
+      $form.append('<input name="transition" type="hidden"/>');
+      <% if ( serverForm.debug ) { %>
+      $("body").append('<pre id="DebugConsole"></pre><pre id="logs"><ul></ul></pre>');
+      g_debugConsole = new DebugConsole(document.controller);
+      <% } %>
+
+      document.controller.notifyAllObservers();
+
+      <%
+
+      if ( serverForm.hasErrors() ) {
+        var divError = "<div id='errorReport' class='errorReport'>"
+        for( var id in serverForm.aErrors )
+          divError += "<div>" + serverForm.aErrors[id] + "</div>"
+        divError += "</div>"
+
+      %>
+
+      $("body").append('<%== NL.JS.escape(divError) %>');
+      $("#errorReport").addClass("ui-state-error").addClass("ui-corner-all");
+
+      $("head").prepend('<link rel="stylesheet" href="/nl/core/webAppError.css" type="text/css" />');
+      <% }; %>$("#save").click(function ()
+      {
+        
+        return document.controller.submit('next','')
+          
+      })
+      $("#refreshBlockTypeId").click(function ()
+      {
+        
+        return document.controller.submit('next','')
+          
+      })
+      
+
+      
+      var el =  document.createElement("div");
+      el.innerHTML = "";
+      document.body.appendChild(el);
+
+     });
+     
+        function htmlPageForm()
+        {
+&lt;%
+  // remove tmp from the context (rename it to _tmp in debug)
+  var tmp = ctx.tmp
+  if ( tmp != undefined )
+  {
+    if ( serverForm.debug )
+      ctx.tmp.setName("_tmp")
+    else
+      delete ctx.tmp
+  }
+  if ( !serverForm.debug )
+    XML.prettyPrinting = false
+  else
+    XML.prettyPrinting = true
+
+%&gt;
+          this.ctx = parseXMLString("<%== ctx.toXMLString().replace(/\\/g, "\\\\").replace(/\"/g, "\\\"").replace(/\n/g, "\\n\" + \n\"") %>")
+        
+&lt;%
+  if ( tmp != undefined )
+  {
+    if ( serverForm.debug )
+      ctx._tmp.setName("tmp")
+    else
+      ctx.tmp = tmp
+  }
+%&gt;
+          this.onValueChanged =
+          { 
+            "default": null
+          }
+        
+        }
+
+  </script><%
+      }
+      if( !hasError && !g_bNoRendering ) {
+      %><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+<head><% webAppize_htmlPage(); %><!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    
+    <title></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-KK94CHFLLe+nY2dmCWGMq91rCGa5gtU4mk92HdvYe+M/SXH301p5ILy+dN9+nJOZ" crossorigin="anonymous">
+ <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" integrity="sha384-Ay26V7L8bsJTsX9Sxclnvsn+hkdiwRnrjZJXqKmkIDobPgIIWBOVguEcQQLDuhfN" crossorigin="anonymous">
+
+    
+    <style>
+        .selected
+        {
+            background-color: #666;
+            color: #fff;
+        }
+        #googleAnnotationsForm{
+        display:none;
+      }
+    </style>
+    <script>
+        $(window).scroll(function () {
+            sessionStorage.scrollTop = $(this).scrollTop();
+        });
+        $(document).ready(function () {
+            if (sessionStorage.scrollTop != "undefined") {
+                $(window).scrollTop(sessionStorage.scrollTop);
+            }
+            
+        
+        });
+</script>
+</head>
+
+<body>
+<%if(ctx.vars.state==0){%>
+<form>
+<%}else{%>
+<form inert>
+<%}%>
+<div class="container"><br /> <a href="#" target="_blank"> Open in a browser tab </a> <br /><br />
+
+               
+<h3>Configure your ETM template</h3>
+<br /><% ctx.vars.selectedBlock=0;%>
+<div class="col-sm">
+                  <select class="btn btn-secondary dropdown-toggle" name="countryCode" id="countryCode" onchange="document.controller.setValue('/ctx/vars/countryCode', this.value, 'vars_countryCode');document.controller.setValue('/ctx/vars/action', 'changeCountryCode', 'vars_action');document.controller.submit('next','_self','changeCountryCode');">
+                     <option value="AU" <%if(ctx.vars.countryCode=="AU"){%>selected<%}%>>Australia</option>
+                     <option value="DK" <%if(ctx.vars.countryCode=="DK"){%>selected<%}%>>Denmark</option>
+                     <option value="FI" <%if(ctx.vars.countryCode=="FI"){%>selected<%}%>>Finland</option>
+                     <option value="NL" <%if(ctx.vars.countryCode=="NL"){%>selected<%}%>>Netherlands</option>
+                     <option value="NO" <%if(ctx.vars.countryCode=="NO"){%>selected<%}%>>Norway</option>
+                     <option value="SE" <%if(ctx.vars.countryCode=="SE"){%>selected<%}%>>Sweden</option>
+                     <option value="ES" <%if(ctx.vars.countryCode=="ES"){%>selected<%}%>>Spain</option>
+                     <option value="GB" <%if(ctx.vars.countryCode=="GB"){%>selected<%}%>>United Kingdom</option>
+                     <option value="" <%if(ctx.vars.countryCode==""){%>selected<%}%>>Select Country Code</option>
+                     
+                  </select>
+               </div>
+<br/>
+<div class="input-group input-group-sm mb-3">
+<div class="input-group-prepend"><span class="input-group-text" id="inputGroup-sizing-sm">HTML Title </span></div>
+<input name="vars_htmlTitle" class="form-control" id="vars_htmlTitle" onkeypress="var _this=this;return onEnterPressed(event, function(){document.controller.setValue('/ctx/vars/htmlTitle', _this.value, 'vars_htmlTitle');return true;});" onblur="document.controller.setValue('/ctx/vars/htmlTitle', this.value, 'vars_htmlTitle')" type="text" value="<%=ctx.vars.htmlTitle%>" data-nl-ismandatory="true" data-nl-label="HTML Title" data-nl-type="string" />
+<div class="input-group-prepend"><span class="input-group-text" id="inputGroup-sizing-sm">Hidden preheader</span></div>
+<input name="vars_hiddenPreheader" class="form-control" id="vars_hiddenPreheader" onkeypress="var _this=this;return onEnterPressed(event, function(){document.controller.setValue('/ctx/vars/hiddenPreheader', _this.value, 'vars_hiddenPreheader');return true;});" onblur="document.controller.setValue('/ctx/vars/hiddenPreheader', this.value, 'vars_hiddenPreheader')" type="text" value="<%=ctx.vars.hiddenPreheader%>" data-nl-ismandatory="true" data-nl-label="Hidden Preheader" data-nl-type="string" /></div>
+<button id="googleAnnotationsOpen" class="btn btn-outline-dark" onclick="document.controller.submit('next','_self','googleAnnotations');">Open Google Annotations</button>
+<button id="textVersionOpen" class="btn btn-outline-dark" onclick="document.controller.submit('next','_self','textVersion');">Update text version</button>
+                  
+</div>
+<br />
+<div class="container-fluid">
+<h4>Blocks</h4>
+
+<div class="table-responsive text-nowrap">
+        <table id="tblLocations" class="table table-sm table-hover table-bordered" style="font-size:14px">
+<thead>
+<tr>
+<th>Actions</th>
+<th>Rank</th>
+<th style="display:none">id</th>
+<th>Label</th>
+<th>Type</th>
+<th>Selected static block</th>
+<th>Segment</th>
+</tr>
+</thead>
+<tbody class="row_position">
+<%for each (b in ctx.vars.emailETM.blocks){%>
+<tr id="<%=b.@rank%>">
+<td>
+<button type="button" style="--bs-btn-padding-y:2% !important; --bs-btn-padding-x:2% !important;" id="<%=b.@rank%>" title="Duplicate" onclick="document.controller.setValue('/ctx/vars/selectedBlock', this.id, 'vars_selectedBlock');document.controller.setValue('/ctx/vars/action', 'duplicateBlock', 'vars_action');document.controller.submit('next','_self','duplicate');" class="btn btn-outline-secondary"><i class="bi bi-file-earmark-plus"></i></button> 
+<button type="button" style="--bs-btn-padding-y:2% !important; --bs-btn-padding-x:2% !important;" id="<%=b.@rank%>" title="Modify" onclick="document.controller.setValue('/ctx/vars/selectedBlock', this.id, 'vars_selectedBlock');document.controller.submit('next','_self','modify')" class="btn btn-outline-secondary"><i class="bi bi-pencil"></i></button> 
+<button id="up" style="--bs-btn-padding-y:2% !important; --bs-btn-padding-x:2% !important;" class="btn btn-outline-secondary" title="Up"><i class="bi bi-arrow-up-circle"></i></button>
+<button id="down" style="--bs-btn-padding-y:2% !important; --bs-btn-padding-x:2% !important;" class="btn btn-outline-secondary" title="Down"><i class="bi bi-arrow-down-circle"></i></button>
+<button type="button" style="--bs-btn-padding-y:2% !important; --bs-btn-padding-x:2% !important;" id="<%=b.@rank%>" title="Remove" onclick="document.controller.setValue('/ctx/vars/selectedBlock', this.id, 'vars_selectedBlock');document.controller.setValue('/ctx/vars/action', 'removeBlock', 'vars_action');document.controller.submit('next','_self','remove')" class="btn btn-outline-secondary"><i class="bi bi-x-square"></i></button>
+&nbsp;&nbsp;&nbsp;&nbsp;
+</td>
+<td><%=b.@rank%></td>
+<td style="display:none"><%=b.@id%></td>
+<td scope="row"><%=b.@label%></td>
+<td><%=b["@wireframeBlockTypeLink-cs"]%></td>
+<td><%=b.@wireframeBlockName.split("#")[0]%></td>
+<td style="width:1000px">
+<textarea rows="1" id="<%=b.@rank%>" style="font-size:14px;resize:horizontal;border: none; width: 100%; -webkit-box-sizing: border-box; -moz-box-sizing: border-box; box-sizing: border-box;padding:0px;" name="vars_editedSegment" onchange="onChangeTextArea(this.id,this.value)"><%=b.@segment%></textarea>
+</td>
+</tr>
+ <%}%>
+</tbody>
+</table>
+</div>
+<br />
+<%if(ctx.vars.state==0){%>
+<button class="btn btn-success" id="addNewBlock" onclick="onClickNewBlock()" type="button">Add a new block</button> <button class="btn btn-success" id="save" onclick="document.controller.submit('next','_self','save');" type="button" data-nl-type="action" data-nl-action="next" data-nl-transition="save" >Save</button>
+<br/><br/>
+<button class="btn btn-secondary" id="refreshBlockTypeId" onclick="document.controller.submit('next','_self','refreshBlockTypeId');" type="button" data-nl-type="action" data-nl-action="next" data-nl-transition="refreshBlockTypeId" >Check wireframe blocks after country/instance migration</button>
+</div>
+<%}%>
+<%if(ctx.vars.isSaved==1){%>
+<div class="alert alert-success"><strong>Success!</strong><br>ETM Successfully saved.</div>
+<%}%></form>
+<%if(ctx.vars.isBlockSaved==1){%>
+<div class="alert alert-primary"><strong>Success!</strong><br>Block successfully saved.</div>
+<%}%></form>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe" crossorigin="anonymous"></script>
+<!-- jQuery -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.8.3/jquery.min.js"></script>
+<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.8.24/jquery-ui.min.js"></script>
+
+<script type="text/javascript">  
+    $( ".row_position" ).sortable({  
+        delay: 150,
+        start: function (G, ui) {
+                    ui.item.addClass("selected");
+                },  
+        stop: function(G, ui) {
+            ui.item.removeClass("selected");  
+            var selectedData = new Array();  
+            $('.row_position>tr').each(function() {  
+                selectedData.push($(this).attr("id"));  
+            });  
+            moveRow();
+                      
+        }  
+        
+        
+            
+    });
+    
+    $(document).ready(function () {
+     $("#up,#down").click(function () {
+               
+         var $element = this;
+         var row = $($element).parents("tr:first");
+         var idTr, rankTr, totalBlocks,blocks, i, j;
+         if($(this).is('#up')){
+             row.insertBefore(row.prev());
+             
+         }
+         
+         else{
+              row.insertAfter(row.next());
+              
+         }
+         
+         moveRow();
+         
+       
+    });
+    
+    
+});  
+
+    
+    function moveRow()
+    {
+        totalBlocks=document.controller.ctx.getElementsByTagName("vars")[0].getElementsByTagName("emailETM")[0].getElementsByTagName("blocks").length;
+         var newblocks=document.createElement("newblocks");
+         var newBlockNode;
+         for(i=1;i<document.getElementsByTagName("tr").length;i++)
+         {
+            idTr=document.getElementsByTagName("tr")[i].getElementsByTagName("td")[2].textContent;
+            rankTr=document.getElementsByTagName("tr")[i].getElementsByTagName("td")[1].textContent;
+            for(j=0;j<totalBlocks;j++)
+            {
+              blocks=document.controller.ctx.getElementsByTagName("vars")[0].getElementsByTagName("emailETM")[0].getElementsByTagName("blocks")[j];
+              if(blocks!=undefined){
+                if(blocks.getAttribute("id")==idTr)
+                {
+                  blocks.setAttribute("rank",parseInt(i));
+                  newBlockNode=blocks.cloneNode(true);
+                  newblocks.appendChild(newBlockNode);
+                  document.controller.ctx.getElementsByTagName("vars")[0].getElementsByTagName("emailETM")[0].removeChild(blocks);
+                }
+              }
+            }
+            
+         }
+         for(j=0;j<totalBlocks;j++)
+         {
+            newBlockNode=newblocks.getElementsByTagName("blocks")[j].cloneNode(true);
+           document.controller.ctx.getElementsByTagName("vars")[0].getElementsByTagName("emailETM")[0].appendChild(newBlockNode);
+         }
+          document.controller.submit('next','_self','moveBlock'); 
+    }
+    function onClickNewBlock()
+    {
+    
+      document.controller.setValue('/ctx/vars/wireframeBlockTypeName', '', 'vars_swireframeBlockTypeName');
+      document.controller.setValue('/ctx/vars/stringPreview', '');
+      document.controller.setValue('/ctx/vars/ctxPreview', '');
+      document.controller.setValue('/ctx/vars/blocks/fields', '');
+      document.controller.setValue('/ctx/vars/blocks/@label', '');
+      document.controller.setValue('/ctx/vars/blocks/@segment', '');
+      document.controller.setValue('/ctx/vars/selectedBlock', 0, 'vars_selectedBlock');
+      document.controller.submit('next','_self','addNewBlock');
+      
+    }
+    
+    function onChangeTextArea(index,segmentVal)
+    {
+     
+      var block=document.controller.ctx.getElementsByTagName("vars")[0].getElementsByTagName("emailETM")[0].getElementsByTagName("blocks")[index-1].setAttribute("segment",segmentVal);
+      
+      
+    }
+</script>
+</body>
+</html><%
+      }
+    }
+    %><%
+    if ( strCurrentActivity == "htmlPage2" ) {
+      function webAppize_htmlPage2() {
+        %><%NL.client.require('/nl/core/controls.js','/nl/core/uicontroller.js','/strings/xtk/formbase.js') %><%==NL.client.deps()%><script type="text/javascript"><%== serverForm.genClientSessionInitCode(serverForm.bNoAuthentication) %>
+
+      jQuery(document).ready(function($) {
+      
+      htmlPage2Form.prototype = new UIController()
+      document.controller = new htmlPage2Form()
+
+      var $form = $("form");
+      if( NL.isEmpty($form.attr("id")) )
+        $form.attr("id", "page-form");
+      else
+        document.controller.formId = $form.attr("id");
+
+      
+      $form.append('<input name="ctx" type="hidden"/>');
+      $form.attr("method", "post");
+
+      $form.append('<input name="userAction" type="hidden"/>');
+      $form.append('<input name="transition" type="hidden"/>');
+      <% if ( serverForm.debug ) { %>
+      $("body").append('<pre id="DebugConsole"></pre><pre id="logs"><ul></ul></pre>');
+      g_debugConsole = new DebugConsole(document.controller);
+      <% } %>
+
+      document.controller.notifyAllObservers();
+
+      <%
+
+      if ( serverForm.hasErrors() ) {
+        var divError = "<div id='errorReport' class='errorReport'>"
+        for( var id in serverForm.aErrors )
+          divError += "<div>" + serverForm.aErrors[id] + "</div>"
+        divError += "</div>"
+
+      %>
+
+      $("body").append('<%== NL.JS.escape(divError) %>');
+      $("#errorReport").addClass("ui-state-error").addClass("ui-corner-all");
+
+      $("head").prepend('<link rel="stylesheet" href="/nl/core/webAppError.css" type="text/css" />');
+      <% }; %>
+
+      
+      var el =  document.createElement("div");
+      el.innerHTML = "";
+      document.body.appendChild(el);
+
+     });
+     
+        function htmlPage2Form()
+        {
+&lt;%
+  // remove tmp from the context (rename it to _tmp in debug)
+  var tmp = ctx.tmp
+  if ( tmp != undefined )
+  {
+    if ( serverForm.debug )
+      ctx.tmp.setName("_tmp")
+    else
+      delete ctx.tmp
+  }
+  if ( !serverForm.debug )
+    XML.prettyPrinting = false
+  else
+    XML.prettyPrinting = true
+
+%&gt;
+          this.ctx = parseXMLString("<%== ctx.toXMLString().replace(/\\/g, "\\\\").replace(/\"/g, "\\\"").replace(/\n/g, "\\n\" + \n\"") %>")
+        
+&lt;%
+  if ( tmp != undefined )
+  {
+    if ( serverForm.debug )
+      ctx._tmp.setName("tmp")
+    else
+      ctx.tmp = tmp
+  }
+%&gt;
+          this.onValueChanged =
+          { 
+            "default": null
+          }
+        
+        }
+
+  </script><%
+      }
+      if( !hasError && !g_bNoRendering ) {
+      %><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+   <head><% webAppize_htmlPage2(); %><%var encTinyPath = getOption('tinyMCEPwd');
+  var tinyPath = decryptString(encTinyPath);%>
+      <!-- Required meta tags -->
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+      <!-- Select2 CSS -->
+      <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-beta.1/dist/css/select2.min.css" rel="stylesheet" integrity="sha384-QyBj6h6db75/JDTyCPXOPf/LKz7SKinEvgKVewS45N04pLBCHyZTXcmPccj9b65R" crossorigin="anonymous" referrerpolicy="no-referrer"/>
+      <script src="https://cdn.tiny.cloud/1/<%= tinyPath %>/tinymce/7/tinymce.min.js" referrerpolicy="origin"></script>
+      <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-1BmE4kWBq78iYhFldvKuhfTAU6auU8tT94WrHftjDbrCEXSU1oBoqyl2QvZ6jIW3" crossorigin="anonymous" referrerpolicy="no-referrer">
+      <!-- Bootstrap Font Icon CSS -->
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css" integrity="sha384-tKLJeE1ALTUwtXlaGjJYM3sejfssWdAaWR2s97axw4xkiAdMzQjtOjgcyw0Y50KU" crossorigin="anonymous" referrerpolicy="no-referrer"/>
+       <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.4.12/ace.js" integrity="sha384-UXw3wi5BiYWZhzAanFWIr5Y05huSNCRyCeO9MFq9Z7TErfqx+G/jttCrEdjyLxK4" crossorigin="anonymous"></script>
+      <title></title>
+      <%loadLibrary("ssg:emailWIreframeCM.js");%> 
+      <style>
+         /* Style the tab */
+         .tab {
+         overflow: hidden;
+         border: 1px solid #ccc;
+         background-color: #f1f1f1;
+         }
+         /* Style the buttons inside the tab */
+         .tab button {
+         background-color: inherit;
+         float: left;
+         border: none;
+         outline: none;
+         cursor: pointer;
+         padding: 14px 16px;
+         transition: 0.3s;
+         font-size: 17px;
+         }
+         /* Change background color of buttons on hover */
+         .tab button:hover {
+         background-color: #ddd;
+         }
+         /* Create an active/current tablink class */
+         .tab button.active {
+         background-color: #ccc;
+         }
+         /* Style the tab content */
+         .tabcontent {
+         display: none;
+         padding: 6px 12px;
+         border: 1px solid #ccc;
+         border-top: none;
+         }
+          #aceModal2 {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background-color: white;
+      padding: 20px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+    }
+    .aceEditor {
+     display:none;
+     width:100%;
+     height:400px;
+     margin-top:10px;
+    }
+    .saveButtonACE, .cancelButtonACE {
+      display:none;
+      margin-top: 10px;
+    }
+      </style>
+      <script>
+         $(window).scroll(function() {
+           sessionStorage.scrollTop = $(this).scrollTop();
+         });
+         $(document).ready(function() {
+           if (sessionStorage.scrollTop != "undefined") {
+             $(window).scrollTop(sessionStorage.scrollTop);
+           }
+         });
+         
+      </script>
+   </head>
+   <body>
+      <form autocomplete="off">
+         <br>
+         <div class="container">
+            <div class="row">
+               <% if(ctx.vars["wireframeBlockTypeLU-collection"]==undefined || ctx.vars["wireframeBlockTypeLU-collection"]==''){ ctx.vars.wireframeBlockTypeLU=web_getWireframeblockTypeLU(ctx.vars.emailETM.@countryCode); } %> 
+               <div class="col-sm">
+                  <h4>Choose a wireframeblock type</h4>
+               </div>
+               <div class="col-sm">
+                  <select name="wireframeBlockTypeLU" id="wireframeBlockTypeLU" onchange="document.controller.setValue('/ctx/vars/wireframeBlockTypeName', this.value, 'vars_wireframeBlockTypeName');document.controller.setValue('/ctx/vars/action', 'next', 'vars_action');document.controller.submit('next','_self','next');" class="">
+                     <%for each (w in ctx.vars["wireframeBlockTypeLU-collection"].wireframeBlockTypeLU){%> 
+                     <option value="<%=w.@id%>#<%=w.@name%>"><%=w.@name%> </option>
+                     <%}%>
+                  </select>
+               </div>
+               <div class="col-sm"></div>
+            </div>
+            <br>
+            <div class="row">
+               <%if(ctx.vars.wireframeBlockTypeName!='' && ctx.vars.wireframeBlockTypeName!=undefined){%> 
+               <div class="input-group input-group-sm mb-3">
+                  <div class="input-group-prepend">
+                     <span class="input-group-text" id="inputGroup-sizing-sm">Label</span>
+                  </div>
+                  <input type="text" value="<%=ctx.vars.blocks.@label%>" data-nl-ismandatory="true" data-nl-label="Label" data-nl-type="string" id="vars_label" name="vars_label" onkeypress="var _this=this;return onEnterPressed(event, function(){document.controller.setValue('/ctx/vars/blocks/@label', _this.value, 'vars_label');return true;});" onblur="document.controller.setValue('/ctx/vars/blocks/@label', this.value, 'vars_label')" class="form-control">
+                  <div class="input-group-prepend">
+                     <span class="input-group-text" id="inputGroup-sizing-sm">Segment</span>
+                  </div>
+                  <textarea value="<%=ctx.vars.blocks.@segment%>" data-nl-ismandatory="true" data-nl-label="Segment" data-nl-type="string" id="vars_segment" name="vars_segment" onkeypress="var _this=this;return onEnterPressed(event, function(){document.controller.setValue('/ctx/vars/blocks/@segment', _this.value, 'vars_segment');return true;});" onblur="document.controller.setValue('/ctx/vars/blocks/@segment', this.value, 'vars_segment')" class="form-control" rows="1"><%=ctx.vars.blocks.@segment%></textarea>
+               </div>
+            </div>
+            <%}%>
+            <%if(ctx.vars.blocks.@label!='' && ctx.vars.blocks.@label!=undefined){%> 
+            <br>
+            <div class="form-check">
+               <input class="form-check-input" type="radio" name="isExistingNewBlock" id="isExistingNewBlock0" onclick="document.controller.setValue('/ctx/vars/blocks/@isExistingNewBlock', 0, 'vars_isExistingNewBlock'); document.controller.setValue('/ctx/vars/blocks/@wireframeBlockID', '', 'vars_wireframeBlockID');document.controller.setValue('/ctx/vars/blocks/@wireframeBlockName', '', 'vars_wireframeBlockName'); document.controller.submit('next','_self','reloadPage');">
+               <label class="form-check-label" for="flexRadioDefault1"> New block </label>
+            </div>
+            <div class="form-check">
+               <input class="form-check-input" type="radio" name="isExistingNewBlock" id="isExistingNewBlock1" onclick="document.controller.setValue('/ctx/vars/blocks/@isExistingNewBlock', 1, 'vars_isExistingNewBlock'); document.controller.submit('next','_self','reloadPage');">
+               <label class="form-check-label" for="flexRadioDefault2"> Exisiting block </label>
+               <%if(ctx.vars.blocks.@isExistingNewBlock==1){%> 
+               <a href="#" onclick="document.controller.submit('next','_self','selectBlock')"> Select a block </a>
+               <%if(ctx.vars.blocks.@wireframeBlockName!=undefined && ctx.vars.blocks.@wireframeBlockID>0){%> 
+               <div class="row">
+                  <table class="table table-hover table-bordered">
+                     <thead>
+                        <tr>
+                           <th>Selected block</th>
+                           <th>Version</th>
+                           <th>Action</th>
+                        </tr>
+                     </thead>
+                     <tr>
+                        <td><%=ctx.vars.blocks.@wireframeBlockID%>-<%=ctx.vars.blocks.@wireframeBlockName.split("#")[0]%>(<%=ctx.vars.blocks.@wireframeBlockName.split("#")[1]%>)
+                        <td>
+                           <div class="form-check">
+                              <input class="form-check-input" type="radio" name="versionStatus" id="versionStatus0" onclick="document.controller.setValue('/ctx/vars/blocks/@wireframeBlockVersionStatus', 0, 'vars_wireframeBlockVersionStatus');">
+                              <label class="form-check-label" for="flexRadioDefault1"> Use Being Edited Version </label>
+                           </div>
+                           <div class="form-check">
+                              <input class="form-check-input" type="radio" name="versionStatus" id="versionStatus3" onclick="document.controller.setValue('/ctx/vars/blocks/@wireframeBlockVersionStatus', 3, 'vars_wireframeBlockVersionStatus');">
+                              <label class="form-check-label" for="flexRadioDefault1"> Use Published Version </label>
+                           </div>
+                        </td>
+                        <td>
+                           <button type="button" id="bbb2" title="Remove" onclick="document.controller.setValue('/ctx/vars/blocks/@wireframeBlockID', 0, 'vars_wireframeBlockID');document.controller.setValue('/ctx/vars/blocks/@wireframeBlockName', '', 'vars_wireframeBlockName');document.controller.submit('next','_self','reloadPage')" class="btn btn-outline-secondary">
+                           <i class="bi bi-x-square"></i>
+                           </button>
+                        </td>
+                     </tr>
+                  </table>
+               </div>
+               <%}%>
+            </div>
+            <%}%>
+            <%}%>
+            <br>
+            <%if(ctx.vars.blocks.@isExistingNewBlock==0 || ctx.vars.blocks.@isExistingNewBlock==undefined || ctx.vars.blocks.@isExistingNewBlock==""){%> 
+            <div id="containerProperties" class="container">
+               <div class="row">
+                  <%for each (pp in ctx.vars.properties.property){%> 
+                  <div class="col-sm">
+                     <h5><%=pp.@propertyLabel%> </h5>
+                     <select name="<%=pp.@propertyLabel%>" id="<%=pp.@propertyLabel%>#<%=pp.@propertyId%>" class="form-select">
+                        <%for each (p in pp.propertyValue){ if(p.@selected==1){%> 
+                        <option id="<%=p.@id%>$<%=pp.@propertyLabel%>$<%=p.@value%>$<%=p.@code%>" value="<%=p.@value%>" selected="selected"><%=p.@value%> </option>
+                        <%}else{%> 
+                        <option id="<%=p.@id%>$<%=pp.@propertyLabel%>$<%=p.@value%>$<%=p.@code%>" value="<%=p.@value%>"><%=p.@value%> </option>
+                        <%}%><%}%> 
+                     </select>
+                  </div>
+                  <%}%>
+               </div>
+            </div>
+            <div class="container">
+               <br><% if(ctx.vars.blocks.fields!=undefined && ctx.vars.blocks.fields!=''){%><% var i=0;ci=0;counter=0;%>
+               <!--for each tabs-->
+               <div class="tab"><%for each (c in ctx.vars.blocks.fields.category){%> <input type="button" class="btn btn-secondary" value="<%=c.@categoryLabel%>" onclick="openCity(event, '<%=c.@categoryLabel%>')" id="button_<%=counter%>"><%counter++; }%> </div>
+               <%for each (c in ctx.vars.blocks.fields.category){%> 
+               <div id="<%=c.@categoryLabel%>" class="tabcontent">
+                  <%for each (field in c){%><%if(field.@fieldType=='text'){%> 
+                  <div class="input-group input-group-sm mb-2">
+                     <div class="input-group-prepend">
+                        <span class="input-group-text" id="inputGroup-sizing-sm"><%=field.@fieldLabel%> </span>
+                     </div>
+                     <input class="form-control" type="text" id="<%=c.@categoryLabel%>#<%=field.@fieldLabel%>#<%=field.@fieldCode%>" name="<%=field.@fieldCode%>" value="<%=field.@fieldValue%>"><%}else if(field.@fieldType=='imageURL'){%> 
+                     <div class="input-group input-group-sm mb-2">
+                        <div class="input-group-prepend">
+                           <span class="input-group-text" id="inputGroup-sizing-sm"><%=field.@fieldLabel%> </span>
+                        </div>
+                        <input id="<%=c.@categoryLabel%>#<%=field.@fieldLabel%>#<%=field.@fieldCode%>" name="<%=field.@fieldCode%>" class="form-control" type="text" value="<%=field.@fieldImageUrl%>">
+                        <a href="#" id="<%=c.@categoryLabel%>#<%=field.@fieldLabel%>#<%=i%>#<%=field.@fieldCode%>" onclick="document.controller.setValue('/ctx/vars/selectedImage', this.id, 'vars_selectedImage');document.controller.submit('next','_self','selectImage')">Select an Adobe Image </a><%}else if(field.@fieldType=='html'){%> 
+                        <div id="parentDiv_<%=c.@categoryLabel%>#<%=field.@fieldLabel%>#<%=field.@fieldCode%>">
+                           <label for="<%=c.@categoryLabel%>#<%=field.@fieldLabel%>#<%=field.@fieldCode%>"><%=field.@fieldLabel%> </label>
+                           <textarea id="<%=c.@categoryLabel%>#<%=field.@fieldLabel%>#<%=field.@fieldCode%>" name="<%=field.@fieldCode%>" class="" value="<%=field.fieldCopyText%>"><%=field.fieldCopyText%></textarea>
+                            <div class="aceEditor" id="aceEditor_<%=c.@categoryLabel%>#<%=field.@fieldLabel%>#<%=field.@fieldCode%>"></div>
+                              <button id="saveAce_<%=c.@categoryLabel%>#<%=field.@fieldLabel%>#<%=field.@fieldCode%>" class="saveButtonACE" onclick="onClickSaveACE(this.id); return false;">Save</button>
+                              <button id="cancelAce_<%=c.@categoryLabel%>#<%=field.@fieldLabel%>#<%=field.@fieldCode%>" class="cancelButtonACE" onclick="onClickCancelACE(this.id); return false;">Cancel</button>
+                           <%}%><%i++; ci++;%>
+                        </div>
+                        
+                        <%}%>
+                     </div>
+                     <%}%>
+                  </div>
+               </div>
+               <!--end for each tab--><%}%>
+               <br>
+               <div class="row">
+                  <div class="col-sm">
+                     <button type="button" class="btn btn-secondary" id="btnShowHelpText">Click to show/hide help panel</button>
+                  </div>
+                  <div class="col-sm">
+                     <div id="helpText" class="border border-secondary" style="display: none; text-align: center;"><%==ctx.vars.helpText%>
+                     </div>
+                  </div>
+                  <div class="col-sm"></div>
+               </div>               
+               <br>
+               <br>
+            </div>
+            <%}%>
+            <div class="container">
+               <button id="btnSave" type="button" class="btn btn-success" onclick="onClickSave()">Save</button>
+               <button id="btnPrevious" type="button" class="btn btn-success" onclick="document.controller.submit('next','_self','previous');">Previous</button>
+            </div>     
+            <hr>
+            <br>
+            <div class="container">
+               <div class="row">
+                  <div class="col-sm">
+                     <h4>Preview</h4>
+                  </div>
+                  <div class="col-sm">
+                     <button type="button" class="btn btn-primary" id="btnRefreshPreview" onclick="onClickRefresh()">Refresh Preview</button>
+                  </div>
+                  <div class="col-sm"></div>
+               </div>
+               <br>
+               <div class="row" id="containerStringPreview">
+                  <div class="border border-dark" id="stringPreview"><%==ctx.vars.stringPreview%></div>
+               </div>
+            </div>
+            <br>
+            <br>
+         </div> 
+         <script>
+         
+         tinymce.init({
+ selector: 'textarea:not(.form-control)',
+       plugins: 'anchor autolink code link wordcount lists',
+      toolbar: 'undo redo | styles | bold italic underline strikethrough | link | align | numlist bullist indent outdent | emoticons charmap | removeformat customButton',
+      menubar: false,
+            setup: function (editor) {
+        editor.ui.registry.addButton('customButton', {
+          text: 'Source Code <>',
+          onAction: function () {
+            openAceEditor(editor);
+          }
+        });        
+    },
+  style_formats : [
+        { title: 'Blocks', items:[
+          //M04_Split
+                    {
+                      title: 'M04_Split',
+                      items: [{
+                        title: 'Copy M04_Split',
+                        block: 'p',
+            classes: 'tMar-8',
+                        styles: {
+                          'margin': '16px 32px 0',
+                          'text-align': 'left'
+                        }
+                      }] //M04_Split
+                    },
+          //M08_StandardCopy
+                    {
+                      title: 'M08_StandardCopy',
+                      items: [{
+                        title: 'Copy M08_StandardCopy',
+                        block: 'p',
+            classes: 'tMar-8',
+                        styles: {
+                          'margin': '24px 32px 16px'
+                        }
+                      }] //M08_StandardCopy
+                    },
+          //M09_AppointmentReminder
+                    {
+                      title: 'M09_AppointmentReminder',
+                      items: [{
+                        title: 'Copy M09_AppointmentReminder',
+                        block: 'p',
+                        styles: {
+                          'margin': '16px 32px 0'
+                        }
+                      }] //M09_AppointmentReminder
+                    },
+          //M11_SignOff
+                    {
+                      title: 'M11_SignOff',
+                      items: [
+              {
+              title: 'Header M11_SignOff',
+              block: 'h5',
+              styles: {
+              'margin': '8px 32px'
+              }
+             },
+             {
+              title: 'Copy M11_SignOff - line 1',
+              block: 'p',
+              styles: {
+              'margin': '8px 32px'
+              }
+             },
+             {
+              title: 'Copy M11_SignOff - line 2',
+              block: 'p',
+              styles: {
+              'margin': '8px 32px 40px',
+              'font-size':'12px',
+              'line-height':'18px'
+              }
+             }
+                      ] //M11_SignOff
+                    },
+          //M12_CTA
+                    {
+                      title: 'M12_CTA',
+                      items: [{
+                        title: 'Copy M12_CTA',
+                        block: 'p',
+                        styles: {
+                          'margin': '16px 32px 0'
+                        }
+                      }] //M17_FashionLifestyle
+                    },
+          //M131415_Professionalism
+                    {
+                      title: 'M131415_Professionalism',
+                      items: [
+            {
+              title: 'Header M131415_Professionalism',
+              block: 'p',
+              classes:'xMar-8',
+              styles: {
+              'margin': '0 32px'
+              }
+            },
+            {
+              title: 'Copy M131415_Professionalism',
+              block: 'p',
+              styles: {
+              'margin': '8px 32px 16px'
+              }
+            },
+                      ] //M17_FashionLifestyle
+                    },
+          //M16_FashionListing
+                    {
+                      title: 'M16_FashionListing',
+                      items: [
+            {
+              title: 'Copy 1 M16_FashionListing',
+              block: 'p',
+              classes:'yMar-0 bMar-24',
+              styles: {
+              'margin': '24px 32px 16px',
+              'text-align': 'left'
+              }
+            },
+            {
+              title: 'Copy 2 M16_FashionListing',
+              block: 'p',
+              classes:'tMar-0 bMar-16',
+              styles: {
+              'margin': '16px 32px 8px',
+              'text-align': 'left'
+              }
+            }
+            ] //M16_FashionListing
+                    },
+                //M17_FashionLifestyle
+                    {
+                      title: 'M17_FashionLifestyle',
+                      items: [{
+                        title: 'Copy M17_FashionLifestyle',
+                        block: 'p',
+                        styles: {
+                          'margin': '16px 32px 8px',
+                          'text-align': 'left'
+                        }
+                      }] //M17_FashionLifestyle
+                    },//M19_FashionFeature
+                    {
+                      title: 'M19_FashionFeature',
+                      items: [{
+                        title: 'Copy M19_FashionFeature',
+                        block: 'p',
+                        classes: 'tMar-8',
+                        styles: {
+                          'margin': '16px 32px',
+                          'text-align': 'center'
+                        }
+                      }] //M19_FashionFeature
+                    },//M23_StoreInfoQuestions
+                    {
+                      title: 'M23_StoreInfoQuestions',
+                      items: [{
+                        title: 'Copy M23_StoreInfoQuestions',
+                        block: 'p',
+                        styles: {
+                          'margin': '8px 24px 0'
+                        }
+                      }] //M23_StoreInfoQuestions
+                    },//M27_Footer
+                    {
+                      title: 'M27_Footer',
+                      items: [{
+                        title: 'Copy M27_Footer',
+                        block: 'p',
+                        styles: {
+                          'font-size': '14px',
+                          'margin': '24px 32px',
+                          'line-height': '20px'
+                        }
+                      }] //M27_Footer
+                    },//M2832_ContentArticle1
+                    {
+                      title: 'M2832_ContentArticle1',
+                      items: [{
+                        title: 'Copy M2832_ContentArticle1',
+                        block: 'p',
+                        styles: {
+                          'margin': ' 8px 32px 0px'
+                        }
+                      }] //M2832_ContentArticle1
+                    },//M35_ContentFeature
+                    {
+                      title: 'M35_ContentFeature',
+                      items: [{
+                        title: 'Copy M35_ContentFeature',
+                        block: 'p',
+                        classes: 'xMar-0',
+                        styles: {
+                          'margin': '24px 0',
+                          'text-align': 'center'
+                        }
+                      }] //M35_ContentFeature
+                    },//M39_FeedbackButtons
+                    {
+                      title: 'M39_FeedbackButtons',
+                      items: [{
+                        title: 'Copy M39_FeedbackButtons',
+                        block: 'p',
+                        styles: {
+                          'margin': '24px 32px 0'
+                        }
+                      }] //M39_FeedbackButtons
+                    },//M4144_OfferVoucher
+                    {
+                      title: 'M4144_OfferVoucher',
+                      items: [{
+                        title: 'Copy M4144_OfferVoucher - Line 1',
+                        block: 'p',
+                        classes: 'bMar-8',
+                        styles: {
+                          'margin': '16px 24px',
+                          'color': '#FEFEFE'
+                        },
+                        title: 'Copy M4144_OfferVoucher - Line 2',
+                        block: 'p',
+                        classes: 'tMar-8',
+                        styles: {
+                          'margin': '0 24px 24px',
+                          'color': '#FEFEFE',
+                          'font-size': '12px',
+                          'line-height': '18px'
+                        }
+                      }] //M4144_OfferVoucher
+                    },//M46_GoldenSilver_Voucher
+                    {
+                      title: 'M46_GoldenSilver_Voucher',
+                      items: [
+              {
+              title: 'Copy M46_GoldenSilver_Voucher - Line 1',
+              block: 'p',
+              classes: 'bMar-8',
+              styles: {
+              'margin': '0 24px 16px',
+              'color': '#222222'
+              }
+            },
+            {
+              title: 'Copy M46_GoldenSilver_Voucher - Line 2',
+              block: 'p',
+              classes: 'bMar-8',
+              styles: {
+              'margin': '24px 24px 0',
+              'color': '#222222',
+              'font-size': '12px',
+              'line-height': '18px'
+              }
+             }
+                      ] //M46_GoldenSilver_Voucher
+                    },//M4748_Survey
+                    {
+                      title: 'M4748_Survey',
+                      items: [{
+                        title: 'Copy M4748_Survey',
+                        block: 'p',
+                        styles: {
+                          'margin': '16px 32px;'
+                        }
+                      }] //M4748_Survey
+                    },//M4951_VideoGif
+                    {
+                      title: 'M4951_VideoGif',
+                      items: [{
+                        title: 'Copy M4951_VideoGif',
+                        block: 'p',
+                        styles: {
+                          'margin': '16px 32px;'
+                        }
+                      }] //M4951_VideoGif
+                    }
+                    
+            
+          ]//items blocks
+        }//blocks
+    
+    ]//styles format
+      
+});
+function decodeHtmlEntities(html) {
+
+  const txt = document.createElement("textarea");
+  txt.innerHTML = html;
+  
+  
+  return txt.value;
+}
+function replaceNbsp(html){
+ var nbsp=new RegExp("&nbsp;","g");
+ var htmlReplaced=html.replace(nbsp,"#nbsp#");
+ return htmlReplaced;
+}
+function returnNbsp(html){
+ var nbsp=new RegExp("#nbsp#","g");
+ var htmlReplaced=html.replace(nbsp,"&nbsp;");
+ return htmlReplaced;
+}
+function getTinyContentDecode(editor)
+{
+  var originalContent=editor.getContent();
+    var content1=replaceNbsp(originalContent);    
+    
+    var content2=decodeHtmlEntities(content1);
+    
+    var content3=returnNbsp(content2);
+    return content3;
+}
+
+
+function hideElements(id)
+{
+const parentDiv = document.getElementById("parentDiv_"+id);
+  if (parentDiv) {
+    const tinymceDiv = parentDiv.querySelector('.tox.tox-tinymce');
+    if (tinymceDiv) {
+      tinymceDiv.style.display = 'none';
+      document.getElementById('aceEditor_'+id).style.display = 'block';
+      parentDiv.querySelector('.cancelButtonACE').style.display = 'inline-block';
+      parentDiv.querySelector('.saveButtonACE').style.display = 'inline-block';
+      document.getElementById('btnRefreshPreview').style.display='none';
+    }
+  }
+}
+
+function showElements(id)
+{
+const parentDiv = document.getElementById("parentDiv_"+id);
+  if (parentDiv) {
+    const tinymceDiv = parentDiv.querySelector('.tox.tox-tinymce');
+    document.getElementById('aceEditor_'+id).style.display = 'none';
+    parentDiv.querySelector('.saveButtonACE').style.display = 'none';
+    parentDiv.querySelector('.cancelButtonACE').style.display = 'none';
+    tinymceDiv.style.display = 'flex';
+    document.getElementById('btnRefreshPreview').style.display='block';
+  }
+}
+function openAceEditor(tinyEditor) {
+      removeDiv();
+     
+      hideElements(tinyEditor.id);
+
+    
+  var editor = ace.edit('aceEditor_'+tinyEditor.id);
+    
+    
+    var content=getTinyContentDecode(tinyEditor);
+    editor.setValue(content,-1);
+
+    editor.setTheme("ace/theme/chrome");
+    editor.setReadOnly(false);
+    
+    editor.session.setMode("ace/mode/ejs");
+
+    editor.setOptions({
+            enableBasicAutocompletion: false,
+            enableLiveAutocompletion: false,
+            wrap:true,
+            indentedSoftWrap:false
+          });
+   editor.setShowPrintMargin(false);        
+}
+
+      
+  
+   function onClickSaveACE(editorID)
+  {
+    
+    var id=editorID.replace("saveAce_","");
+    var editor = tinymce.get(id); // 'myTextarea' is the ID of the textarea
+    var aceEditor = ace.edit('aceEditor_'+id);
+    var htmlContent=aceEditor.getValue();
+    
+    editor.setContent(htmlContent);
+    showElements(id);
+   restoreDiv();
+
+  }
+  
+  function onClickCancelACE(editorID)
+  {
+    showElements(editorID.replace("cancelAce_",""));  
+    restoreDiv();
+  }
+  function removeDiv() {
+    const div = document.getElementById("stringPreview");
+    if (div) {
+      savedDiv = div.cloneNode(true); // Save a copy of the div
+      div.remove(); // Remove it from the DOM
+    }
+  }
+
+  function restoreDiv() {
+    const container = document.getElementById("containerStringPreview");
+    if (savedDiv && !document.getElementById("stringPreview")) {
+      container.appendChild(savedDiv); // Reinsert the saved copy
+    }
+  }
+    
+         </script>
+         <!--div main container-->
+         <!-- jQuery -->
+         <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+         <script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.8.3/jquery.min.js"></script>
+         <script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.8.24/jquery-ui.min.js"></script>
+         <!-- Select2 JS -->
+         <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-beta.1/dist/js/select2.min.js"></script>
+         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p" crossorigin="anonymous"></script>
+         <script>
+            $(document).ready(function() {
+              var isExistingNewBlock = document.controller.getValue('/ctx/vars/blocks/@isExistingNewBlock');
+              if (isExistingNewBlock == 1) {
+                $("#isExistingNewBlock1").prop("checked", true);
+                $("#isExistingNewBlock0").prop("checked", false);
+              } else {
+                $("#isExistingNewBlock1").prop("checked", false);
+                $("#isExistingNewBlock0").prop("checked", true);
+              }
+              var versionStatus = document.controller.getValue('/ctx/vars/blocks/@wireframeBlockVersionStatus');
+              if (versionStatus == 0) {
+                $("#versionStatus0").prop("checked", true);
+                $("#versionStatus3").prop("checked", false);
+              } else {
+                $("#versionStatus0").prop("checked", false);
+                $("#versionStatus3").prop("checked", true);
+              }
+              document.getElementById('wireframeBlockTypeLU').value = document.controller.getValue('/ctx/vars/wireframeBlockTypeName');
+              // Initialize select2
+              $("#wireframeBlockTypeLU").select2();
+              document.getElementsByClassName("select2-container")[0].style = "width:300px";
+              var nameF = document.controller.getValue('/ctx/vars/wireframeBlockTypeName');
+              if (nameF != '' && (isExistingNewBlock == 0 || isExistingNewBlock == undefined)) {
+                document.getElementById("button_0").click();
+              }
+              $("#btnShowHelpText").click(function(){
+              $("#helpText").toggle();
+              });
+            });
+            
+            function onClickRefresh() {
+              var selectedBlock = parseInt(document.controller.getValue('/ctx/vars/selectedBlock')) - 1;
+              var catIndex, fieldIndex, category, test12 = "",
+                fieldIndexMax, categoryLabel, tinymceId, fieldCode;
+              var blocksAll = document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName('blocks');
+              var blockIndex = 0;
+              for (blockIndex = 0; blockIndex < blocksAll.length; blockIndex++) {
+                if (blocksAll[blockIndex].parentElement.nodeName == 'vars') {
+                  break;
+                }
+              }
+              var isExistingBlock = document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName('blocks')[blockIndex].getAttribute("wireframeBlockID");
+              if (isExistingBlock == 0 || isExistingBlock == undefined) {
+                var catMax = document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName('blocks')[blockIndex].getElementsByTagName("fields")[0].childElementCount;
+                var fieldLabel, fieldValue, fieldType;
+                for (catIndex = 0; catIndex < catMax; catIndex++) {
+                  test12 += document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName('blocks')[blockIndex].getElementsByTagName('fields')[0].children[catIndex].getAttribute("categoryLabel") + "#";
+                  categoryLabel = document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName('blocks')[blockIndex].getElementsByTagName('fields')[0].children[catIndex].getAttribute("categoryLabel");
+                  fieldIndexMax = document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName('blocks')[blockIndex].getElementsByTagName('fields')[0].children[catIndex].childElementCount;
+                  for (fieldIndex = 0; fieldIndex < fieldIndexMax; fieldIndex++) {
+                    test12 += document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName('blocks')[blockIndex].getElementsByTagName('fields')[0].children[catIndex].children[fieldIndex].getAttribute("fieldLabel") + "#";
+                    fieldLabel = document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName('blocks')[blockIndex].getElementsByTagName('fields')[0].children[catIndex].children[fieldIndex].getAttribute("fieldLabel");
+                    fieldType = document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName('blocks')[blockIndex].getElementsByTagName('fields')[0].children[catIndex].children[fieldIndex].getAttribute("fieldType");
+                    fieldCode = document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName('blocks')[blockIndex].getElementsByTagName('fields')[0].children[catIndex].children[fieldIndex].getAttribute("fieldCode");
+                    if (fieldType == 'text') {
+                      fieldValue = document.getElementsByName(fieldCode)[0].value;
+                      document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName('blocks')[blockIndex].getElementsByTagName("fields")[0].children[catIndex].children[fieldIndex].setAttribute("fieldValue", fieldValue);
+                    } else if (fieldType == 'imageURL') {
+                      fieldValue = document.getElementsByName(fieldCode)[0].value;
+                      
+                      document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName('blocks')[blockIndex].getElementsByTagName("fields")[0].children[catIndex].children[fieldIndex].setAttribute("fieldImageUrl", fieldValue);
+                      document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName('blocks')[blockIndex].getElementsByTagName("fields")[0].children[catIndex].children[fieldIndex].children[0].textContent = fieldValue;
+                    } else {
+                      var replacdd = "";
+                      tinymceId = categoryLabel + "#" + fieldLabel + "#" + fieldCode;
+                      var myContent = getTinyContentDecode(tinymce.get(tinymceId));
+                      document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName('blocks')[blockIndex].getElementsByTagName("fields")[0].children[catIndex].children[fieldIndex].children[1].textContent = myContent;
+                    }
+                  }
+                  var pMax = document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName("blocks")[blockIndex].getElementsByTagName("properties")[0].childElementCount
+                  var prop = document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName("blocks")[blockIndex].getElementsByTagName("properties")[0];
+                  var counterP = 0;
+                  var pLabel, mappingId;
+                  for (counterP = 0; counterP < pMax; counterP++) {
+                    pLabel = prop.children[counterP].getAttribute("propertyLabel");
+                    propertyData = document.getElementsByName(pLabel)[0].selectedOptions[0].id;
+                    mappingId = propertyData.toString().split("$")[0];
+                    prop.children[counterP].setAttribute("propertyMappingId", mappingId);
+                    prop.children[counterP].setAttribute("propertyValueEMWiref-cs", propertyData.toString().split("$")[1] + "$" + propertyData.toString().split("$")[2] + "$" + propertyData.toString().split("$")[3]);
+                  }
+                }
+                
+              }
+              document.controller.setValue('/ctx/vars/action', 'previewPage', 'vars_action');
+              document.controller.submit('next', '_self', 'previewPage');
+            }
+            
+            function onClickSave() {
+              var test12 = "click on save";
+              var blocksCount = document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName('emailETM')[0].childElementCount;
+              var blocksAll = document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName('blocks');
+              var blockIndex = 0;
+              for (blockIndex = 0; blockIndex < blocksAll.length; blockIndex++) {
+                if (blocksAll[blockIndex].parentElement.nodeName == 'vars') {
+                  break;
+                }
+              }
+              if (parseInt(document.controller.getValue('/ctx/vars/selectedBlock')) == 0) {
+                document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName('blocks')[blockIndex].setAttribute("rank", blockIndex + 1);
+              }
+              var isExistingBlock = document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName('blocks')[blockIndex].getAttribute("wireframeBlockID");
+              if (isExistingBlock == 0 || isExistingBlock == undefined) {
+                var catMax = document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName('blocks')[blockIndex].getElementsByTagName("fields")[0].childElementCount;
+                var fieldLabel, fieldValue, fieldType;
+                for (catIndex = 0; catIndex < catMax; catIndex++) {
+                  test12 += document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName('blocks')[blockIndex].getElementsByTagName('fields')[0].children[catIndex].getAttribute("categoryLabel") + "#";
+                  categoryLabel = document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName('blocks')[blockIndex].getElementsByTagName('fields')[0].children[catIndex].getAttribute("categoryLabel");
+                  fieldIndexMax = document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName('blocks')[blockIndex].getElementsByTagName('fields')[0].children[catIndex].childElementCount;
+                  for (fieldIndex = 0; fieldIndex < fieldIndexMax; fieldIndex++) {
+                    test12 += document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName('blocks')[blockIndex].getElementsByTagName('fields')[0].children[catIndex].children[fieldIndex].getAttribute("fieldLabel") + "#";
+                    fieldLabel = document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName('blocks')[blockIndex].getElementsByTagName('fields')[0].children[catIndex].children[fieldIndex].getAttribute("fieldLabel");
+                    fieldType = document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName('blocks')[blockIndex].getElementsByTagName('fields')[0].children[catIndex].children[fieldIndex].getAttribute("fieldType");
+                    fieldCode = document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName('blocks')[blockIndex].getElementsByTagName('fields')[0].children[catIndex].children[fieldIndex].getAttribute("fieldCode");
+                    if (fieldType == 'text') {
+                      fieldValue = document.getElementsByName(fieldCode)[0].value;
+                      document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName('blocks')[blockIndex].getElementsByTagName("fields")[0].children[catIndex].children[fieldIndex].setAttribute("fieldValue", fieldValue);
+                    } else if (fieldType == 'imageURL') {
+                      fieldValue = document.getElementsByName(fieldCode)[0].value;
+                      document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName('blocks')[blockIndex].getElementsByTagName("fields")[0].children[catIndex].children[fieldIndex].setAttribute("fieldImageUrl", fieldValue);
+                      document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName('blocks')[blockIndex].getElementsByTagName("fields")[0].children[catIndex].children[fieldIndex].children[0].textContent = fieldValue;
+                    } else {
+                      var replacdd = "";
+                      tinymceId = categoryLabel + "#" + fieldLabel + "#" + fieldCode;
+                      var myContent = getTinyContentDecode(tinymce.get(tinymceId));
+                      document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName('blocks')[blockIndex].getElementsByTagName("fields")[0].children[catIndex].children[fieldIndex].children[1].textContent = myContent;
+                    }
+                  }
+                }
+                var pMax = document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName("blocks")[blockIndex].getElementsByTagName("properties")[0].childElementCount
+                var prop = document.controller.ctx.getElementsByTagName('vars')[0].getElementsByTagName("blocks")[blockIndex].getElementsByTagName("properties")[0];
+                var counterP = 0;
+                var pLabel, mappingId;
+                for (counterP = 0; counterP < pMax; counterP++) {
+                  pLabel = prop.children[counterP].getAttribute("propertyLabel");
+                  propertyData = document.getElementsByName(pLabel)[0].selectedOptions[0].id;
+                  mappingId = propertyData.toString().split("$")[0];
+                  prop.children[counterP].setAttribute("propertyMappingId", mappingId);
+                  prop.children[counterP].setAttribute("propertyValueEMWiref-cs", propertyData.toString().split("$")[1] + "$" + propertyData.toString().split("$")[2] + "$" + propertyData.toString().split("$")[3]);
+                }
+              }
+              
+              document.controller.setValue('/ctx/vars/action', 'save', 'vars_action');
+              document.controller.submit('next', '_self', 'save');
+            }
+            
+            function openCity(evt, cityName) {
+              var i, tabcontent, tablinks;
+              tabcontent = document.getElementsByClassName("tabcontent");
+              for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+              }
+              tablinks = document.getElementsByClassName("btn");
+              for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].className = tablinks[i].className.replace(" active", "");
+              }
+              document.getElementById(cityName).style.display = "block";
+              evt.currentTarget.className += " active";
+            }
+         </script>
+      </form>
+   </body>
+</html><%
+      }
+    }
+    %><%
+    if ( strCurrentActivity == "htmlPage3" ) {
+      function webAppize_htmlPage3() {
+        %><%NL.client.require('/nl/core/controls.js','/nl/core/uicontroller.js','/strings/xtk/formbase.js') %><%==NL.client.deps()%><script type="text/javascript"><%== serverForm.genClientSessionInitCode(serverForm.bNoAuthentication) %>
+
+      jQuery(document).ready(function($) {
+      
+      htmlPage3Form.prototype = new UIController()
+      document.controller = new htmlPage3Form()
+
+      var $form = $("form");
+      if( NL.isEmpty($form.attr("id")) )
+        $form.attr("id", "page-form");
+      else
+        document.controller.formId = $form.attr("id");
+
+      
+      $form.append('<input name="ctx" type="hidden"/>');
+      $form.attr("method", "post");
+
+      $form.append('<input name="userAction" type="hidden"/>');
+      $form.append('<input name="transition" type="hidden"/>');
+      <% if ( serverForm.debug ) { %>
+      $("body").append('<pre id="DebugConsole"></pre><pre id="logs"><ul></ul></pre>');
+      g_debugConsole = new DebugConsole(document.controller);
+      <% } %>
+
+      document.controller.notifyAllObservers();
+
+      <%
+
+      if ( serverForm.hasErrors() ) {
+        var divError = "<div id='errorReport' class='errorReport'>"
+        for( var id in serverForm.aErrors )
+          divError += "<div>" + serverForm.aErrors[id] + "</div>"
+        divError += "</div>"
+
+      %>
+
+      $("body").append('<%== NL.JS.escape(divError) %>');
+      $("#errorReport").addClass("ui-state-error").addClass("ui-corner-all");
+
+      $("head").prepend('<link rel="stylesheet" href="/nl/core/webAppError.css" type="text/css" />');
+      <% }; %>$("#a532cfca-6e98-4c15-9230-6c570cbf17be").click(function ()
+      {
+        
+        return document.controller.submit('next','')
+          
+      })
+      $("#9a57e383-1aef-4f05-b211-02099e55c9f7").click(function ()
+      {
+        
+        return document.controller.submit('previous','')
+          
+      })
+      
+
+      
+      var el =  document.createElement("div");
+      el.innerHTML = "";
+      document.body.appendChild(el);
+
+     });
+     
+        function htmlPage3Form()
+        {
+&lt;%
+  // remove tmp from the context (rename it to _tmp in debug)
+  var tmp = ctx.tmp
+  if ( tmp != undefined )
+  {
+    if ( serverForm.debug )
+      ctx.tmp.setName("_tmp")
+    else
+      delete ctx.tmp
+  }
+  if ( !serverForm.debug )
+    XML.prettyPrinting = false
+  else
+    XML.prettyPrinting = true
+
+%&gt;
+          this.ctx = parseXMLString("<%== ctx.toXMLString().replace(/\\/g, "\\\\").replace(/\"/g, "\\\"").replace(/\n/g, "\\n\" + \n\"") %>")
+        
+&lt;%
+  if ( tmp != undefined )
+  {
+    if ( serverForm.debug )
+      ctx._tmp.setName("tmp")
+    else
+      ctx.tmp = tmp
+  }
+%&gt;
+          this.onValueChanged =
+          { 
+            "default": null
+          }
+        
+        }
+
+  </script><%
+      }
+      if( !hasError && !g_bNoRendering ) {
+      %><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+<head><% webAppize_htmlPage3(); %><!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    
+    <title></title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous"> 
+   
+ </head>    
+<body>
+<form>
+<div class="container">
+<h3> Select an image </h3>
+<input type="text" id="searchB" onkeyup="searchFunction()" placeholder="Search for names.." title="Type in a name" class=""> 
+<% 
+var cond="[folder/@name]='ssgETMFileResources'"; 
+ 
+       var fileResQ = xtk.queryDef.create(
+       <queryDef schema="xtk:fileRes" operation="select">
+           <select>
+             <node expr="@name"/>
+             <node expr="@fileName"/>
+           </select>
+           <where>
+             <condition expr={cond}/>
+           </where>
+           </queryDef>);
+     
+
+ var fileResR= fileResQ.ExecuteQuery(); 
+ var imageURL; 
+ var selectedImageSplit=ctx.vars.selectedImage.split("#"); 
+ var cat = selectedImageSplit[0]; 
+ var fieldLabel=selectedImageSplit[1]; 
+ var index=selectedImageSplit[2]; 
+%>
+<button type="button" class="btn btn-success" data-nl-type="action" data-nl-action="next" id="a532cfca-6e98-4c15-9230-6c570cbf17be">Save</button>
+<button type="button" class="btn btn-secondary" data-nl-type="action" data-nl-action="previous" id="9a57e383-1aef-4f05-b211-02099e55c9f7">Cancel</button>
+<table id="imageT" class="table table-image">
+<tbody>
+<tr>
+<th>Name</th>
+<th>Image</th>
+<th>Select</th>
+</tr>
+ <% for each(f in fileResR){ 
+ imageURL=f.@fileName.toString().replace('/usr/local/neolane/nl6/var/','https://specsavers-mkt-dev1-res.adobe-campaign.com/'); %> 
+<tr>
+<td><%=f.@name%></td>
+<td><img src="<%=imageURL%>" class="w-25"></td>
+<td><input type="radio" id="<%=cat%>#<%=fieldLabel%>" name="imageSel" value="<%=imageURL%>" onclick="document.controller.setValue('/ctx/vars/varsFields[index]/@imageURL', this.id+'#'+this.value);document.controller.setValue('/ctx/vars/selectedImage', this.id+'#'+this.value);" class=""></td>
+</tr>
+<%}%>
+</tbody>
+</table>
+
+
+</div>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-KK94CHFLLe+nY2dmCWGMq91rCGa5gtU4mk92HdvYe+M/SXH301p5ILy+dN9+nJOZ" crossorigin="anonymous">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe" crossorigin="anonymous"></script>
+<!-- Select2 CSS --> 
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-beta.1/dist/css/select2.min.css" rel="stylesheet" /> 
+
+<!-- jQuery --> 
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script> 
+
+<!-- Select2 JS --> 
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-beta.1/dist/js/select2.min.js"></script>
+
+<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.8.3/jquery.min.js"></script>
+<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.8.24/jquery-ui.min.js"></script>
+
+<script>
+function searchFunction() {
+  var input, filter, table, tr, td, i, txtValue;
+  input = document.getElementById("searchB");
+  filter = input.value.toUpperCase();
+  table = document.getElementById("imageT");
+  tr = table.getElementsByTagName("tr");
+  for (i = 0; i < tr.length; i++) {
+    td = tr[i].getElementsByTagName("td")[0];
+    if (td) {
+      txtValue = td.textContent || td.innerText;
+      if (txtValue.toUpperCase().indexOf(filter) > -1) {
+        tr[i].style.display = "";
+      } else {
+        tr[i].style.display = "none";
+      }
+    }       
+  }
+}
+</script>
+
+   
+</form>
+</body>
+
+
+</body> </html><%
+      }
+    }
+    %><%if ( strCurrentActivity == "end" ) { %><div id="end" class="page">
+<div id="header-end" class="header"><%loadLibrary("ssg:emailWIreframeCM.js");%><%
+          if( ( typeof dashboardNavigation == "undefined" || !dashboardNavigation.bNeedToBeAdded )) {
+        %><div class="row" style="">
+<h1 class="left" style=""><%= serverForm.getLocalizableString(ctx.activityHistory.activity[0].@name.toString() + '.@label').replace(/\u0026/g,'&') %> </h1>
+<h1 class="right" style=""><% if(serverForm.activities[String(ctx.activityHistory.activity[0].@name)].type != "end") { %> <%= serverForm.getCurrentPagePosition() %> / <%= serverForm.getPageCount() %> <% }%> </h1>
+<p class="spacer">&nbsp;</p>
+</div><% } %><%
+          if( ( typeof dashboardNavigation == "undefined" || !dashboardNavigation.bNeedToBeAdded )) {
+        %><div class="row" style="">
+<h1 class="left" style=""> </h1>
+<h1 class="right" style="">
+<img src="/xtk/img/report/neologo118x30.png" width="195" height="30"/> </h1>
+<p class="spacer">&nbsp;</p>
+</div><% } %></div>
+<div id="pagebody-end" class="pagebody">
+<table id="tablebody-end" class="pagebody">
+<tr>
+<td>Enter the content of the page here</td>
+</tr>
+</table>
+</div>
+<div id="footer-end" class="footer"> 
+        </div><% if ( serverForm.debug ) { %>
+<pre id="DebugConsole"><%= ctx.toXMLString() %></pre>
+<pre id="logs"><% serverForm.printDebugLogs(); %>
+            </pre><% } %></div><% } %><%
+}
+catch ( e )
+{
+%><%
+    if ( serverForm.debug )
+    {
+      
+      if( canShowErrors() ) {
+        document.writeln("<div id='globalError'>" + e + "</div>")
+
+        if( e.stack ) {
+          document.writeln("<pre style=\"font-family: monospace; font-weight: bold; color: red;\">" + e.stack.replace(/(?:\n@:0)?\s+$/m, '').replace(/^\(/gm, '{anonymous}(') + "</pre>");
+        }
+      }
+
+      document.writeln("<pre id='DebugConsole'>" + NL.XML.escape(serverForm.ctx.toXMLString()) + "</pre>")
+    
+    }
+    else if( e === "closedFormLog" )
+    {
+      
+          document.write(serverForm.getLocalizableString("closedFormLog"));
+        
+    }
+    else
+    {
+    %><table id="tablebody-errorPage" class="pagebody">
+<tr>
+<td><table style="color: red;">
+<tr>
+<td style="vertical-align: middle; padding-left: 0.5em;"><img src="/xtk/img/error.png"/></td>
+<td style="vertical-align: middle; padding: 1em;">
+<p><%= serverForm.getLocalizableString("errorPage.endPage.strings.line1.@value") %></p>
+<p><%= serverForm.getLocalizableString("errorPage.endPage.strings.line2.@value") %></p>
+</td>
+</tr>
+</table></td>
+</tr>
+</table><%
+    } // web-app errorPage
+    %>
+  &lt;%
+  logError('[nms:webApp Error] ' + e)
+  %&gt;
+<%
+}
+
+  if( !g_bNoRendering )
+  {
+    if( !bIsInHtmlPage )
+    {
+%></body>
+</html><%
+    }
+  }
+  else
+    document.write(ctx.toXMLString())
+
+  serverForm.resetTimezone()
+%>
