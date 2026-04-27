@@ -90,8 +90,8 @@ if( request.bNoRendering )
         "requiredLog" : { "string" : "Field \'{1}\' is mandatory.", "script": false } ,
         "download" : { "string" : "Download", "script": false } ,
         "buttonValidate" : { "string" : "Validate", "script": false } ,
-        "buttonNext" : { "string" : "Next »", "script": false } ,
-        "buttonPrevious" : { "string" : "« Previous", "script": false } ,
+        "buttonNext" : { "string" : "Next Â»", "script": false } ,
+        "buttonPrevious" : { "string" : "Â« Previous", "script": false } ,
         "start42.@label" : { "string" : "Start 4", "script": false } ,
         "page.transitions.next.@label" : { "string" : "Next", "script": false } ,
         "page.@label" : { "string" : "Page (v5 compatibility)", "script": false } ,
@@ -1485,7 +1485,7 @@ catch (e)
 <body>
 <form method="post" name="page" id="page-form">
 <div id="page" class="page">
-<div id="dashboardHeader"> </div>
+<div id="dashboardHeader">Â </div>
 <div id="pagebody-page" class="pagebody"><%
     if ( serverForm.debug )
     {
@@ -1575,7 +1575,7 @@ try {
 <body class="&lt;%==NL.XML.escapeAttribute(serverForm.getParameter(&quot;_className&quot;).length &gt; 0 ? serverForm.getParameter(&quot;_className&quot;) : &quot;&quot;) %&gt;">
 <div class="loading" id="divLoading" style="display:none;">
 <div><%= serverForm.getLocalizableString('loading') %></div>
-<div id="jsSpinner"> </div>
+<div id="jsSpinner">Â </div>
 </div><% }} %><%
     if ( strCurrentActivity == "htmlPage72" ) {
       function webAppize_htmlPage72() {
@@ -1718,7 +1718,7 @@ try {
               <div class="container">
                   <h3>Configure text version</h3>
                   <br />
-                  <span>Click the button if you want to see a refreshed text version using the last updated ETM. This information won´t be saved until you click on "save".</span>
+                  <span>Click the button if you want to see a refreshed text version using the last updated ETM. This information wonÂ´t be saved until you click on "save".</span>
                   <br/>
                   <button class="btn btn-success" id="refreshTextVersion" onclick="document.controller.submit('next','_self','generateTextVersion');" type="button">Get text version</button>
                   <br />  
@@ -1726,7 +1726,7 @@ try {
                   <input type="checkbox" id="updateTextVersionManually" onclick="onChangeUpdateTxt();" name="updateTextVersionManually">
                   <label for="updateTextVersionManually">Update text version manually</label>
                   <br/>
-                  <span> If enabled, Adobe won´t take into account changes made in ETM and will always use the text version configured below. If not enabled, Adobe will automatially calculate the text version every time the HTML is updated<br>
+                  <span> If enabled, Adobe wonÂ´t take into account changes made in ETM and will always use the text version configured below. If not enabled, Adobe will automatially calculate the text version every time the HTML is updated<br>
                   <br /> 
                     <div id="aceEditor"></div>
                     <button id="saveButton" onclick="onClickSaveButton();">Save</button>
@@ -1783,11 +1783,11 @@ try {
                          
                          aceEditor.setValue(originalContent, -1);
                          aceEditor.setOptions({
-                                  enableBasicAutocompletion: false,
-                                  enableLiveAutocompletion: false,
+                          Â Â Â Â Â Â Â  enableBasicAutocompletion: false,
+                          Â Â Â Â Â Â Â  enableLiveAutocompletion: false,
                                   wrap:true,
                                   indentedSoftWrap:false
-                                });
+                          Â Â Â Â Â  });
                          aceEditor.setShowPrintMargin(false);
                          }
                          function onClickSaveButton()
@@ -1981,11 +1981,11 @@ try {
                          aceEditor.session.setMode('ace/mode/ejs');
                          aceEditor.setValue(getContentDecode(document.controller.ctx.getElementsByTagName("vars")[0].getElementsByTagName("googleAnnotationsVar")[0].innerHTML), -1);
                          aceEditor.setOptions({
-                                  enableBasicAutocompletion: false,
-                                  enableLiveAutocompletion: false,
+                          Â Â Â Â Â Â Â  enableBasicAutocompletion: false,
+                          Â Â Â Â Â Â Â  enableLiveAutocompletion: false,
                                   wrap:true,
                                   indentedSoftWrap:false
-                                });
+                          Â Â Â Â Â  });
                          aceEditor.setShowPrintMargin(false);
                          }
                          
@@ -3554,11 +3554,11 @@ function openAceEditor(tinyEditor) {
     editor.session.setMode("ace/mode/ejs");
 
     editor.setOptions({
-            enableBasicAutocompletion: false,
-            enableLiveAutocompletion: false,
+    Â Â Â Â Â Â Â  enableBasicAutocompletion: false,
+    Â Â Â Â Â Â Â  enableLiveAutocompletion: false,
             wrap:true,
             indentedSoftWrap:false
-          });
+    Â Â Â Â Â  });
    editor.setShowPrintMargin(false);        
 }
 
@@ -4000,7 +4000,7 @@ function searchFunction() {
 </tr>
 </table>
 </div>
-<div id="footer-end" class="footer"> 
+<div id="footer-end" class="footer">Â 
         </div><% if ( serverForm.debug ) { %>
 <pre id="DebugConsole"><%= ctx.toXMLString() %></pre>
 <pre id="logs"><% serverForm.printDebugLogs(); %>
